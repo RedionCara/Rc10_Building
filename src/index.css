@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/* Design tokens. Brand colours come from the project guide. */
+@theme {
+  --color-navy: #1b2a41;
+  --color-navy-light: #2a3d5c;
+  --color-terracotta: #c87a4a;
+  --color-terracotta-dark: #b0663a;
+  /* Darker shade for small terracotta text on light surfaces (WCAG AA). */
+  --color-terracotta-ink: #9a5530;
+  --color-cream: #f8f9fa;
+  --color-slate-brand: #64748b;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-cream font-sans text-navy antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  /* Cormorant defaults to old-style figures, which make "10" read badly. */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 3px;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Stop the page scrolling behind an open dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

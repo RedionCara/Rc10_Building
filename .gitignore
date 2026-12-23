@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+
+# Source material kept out of the public repository
+*.docx
+renders
