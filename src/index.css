@@ -85,3 +85,61 @@
 html:has(dialog[open]) {
   overflow: hidden;
 }
+
+/*
+ * The Hero's building photo. The stage crops it like object-fit: cover, but with
+ * real boxes, so floor outlines, card and connector share the photo's geometry
+ * (176 × 216, see components/selector/facade.js) at every size.
+ *   --fx, --fy   part of the photo to keep in view, 0 to 1
+ *   --floor      height of the current floor on the photo, 0 to 1
+ */
+.facade-stage {
+  container-type: size;
+
+  > * {
+    --photo-w: max(100cqw, 100cqh * 176 / 216);
+    --photo-h: calc(var(--photo-w) * 216 / 176);
+    --photo-x: calc((100cqw - var(--photo-w)) * var(--fx));
+    --photo-y: clamp(100cqh - var(--photo-h), 50cqh - var(--photo-h) * var(--fy), 0px);
+    /* Left edge of the tower: x = 83 of 176. */
+    --tower-x: calc(var(--photo-x) + var(--photo-w) * 83 / 176);
+    --floor-y: calc(var(--photo-y) + var(--photo-h) * var(--floor));
+    --card-w: min(15rem, var(--tower-x) - 3rem);
+  }
+}
+
+.facade-photo {
+  position: absolute;
+  left: var(--photo-x);
+  top: var(--photo-y);
+  width: var(--photo-w);
+  height: var(--photo-h);
+}
+
+.facade-card {
+  position: absolute;
+  left: 1.25rem;
+  top: clamp(1.25rem, var(--floor-y) - 6rem, 100cqh - 16rem);
+  width: var(--card-w);
+}
+
+.facade-connector {
+  position: absolute;
+  left: calc(1.25rem + var(--card-w));
+  top: var(--floor-y);
+  width: calc(var(--tower-x) - var(--card-w) - 1.25rem);
+  height: 2px;
+  background: #fff;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -6px;
+    top: -5px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--color-terracotta);
+  }
+}

@@ -20,7 +20,8 @@ const EXAMPLES = { '1+1': '4A', '2+1': '4B', '3+1': '4C' }
 const residentialFloors = FLOORS.filter((floor) => floor.use === 'residential').length
 const apartments = ALL_UNITS.filter((unit) => unit.type in EXAMPLES).length
 
-export default function Residences() {
+/** `onSeeFloors` opens the floor selector in the Hero. */
+export default function Residences({ onSeeFloors }) {
   const { t } = useLanguage()
   const [type, setType] = useState('2+1')
   const unit = findUnit(EXAMPLES[type])
@@ -71,7 +72,7 @@ export default function Residences() {
               <Button href={mailto(t('residences.plansSubject'))} className="flex-1">
                 {t('residences.plans')}
               </Button>
-              <Button href="#floor-selector" variant="outline" className="flex-1">
+              <Button onClick={onSeeFloors} variant="outline" className="flex-1">
                 {t('residences.availability')}
               </Button>
             </div>
@@ -85,7 +86,7 @@ export default function Residences() {
         <SectionPager
           previous={{ id: 'offices', labelKey: 'nav.offices' }}
           current="residences.title"
-          next={{ id: 'floor-selector', labelKey: 'nav.selector' }}
+          next={{ id: 'parking', labelKey: 'nav.parking' }}
         />
       </div>
     </section>

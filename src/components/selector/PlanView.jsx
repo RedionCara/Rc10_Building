@@ -10,8 +10,8 @@ import Pill from '../ui/Pill'
 import RoomPreview from './RoomPreview'
 import { Status } from './UnitCard'
 
-/** `flight` changes each time the plan should fly in again. */
-export default function PlanView({ unit, flight, onSelectUnit }) {
+/** A unit's details and 3D plan. The plan flies in when it appears and when the unit changes. */
+export default function PlanView({ unit, planClassName = '', onSelectUnit }) {
   const { t, language } = useLanguage()
   const { inquire } = useInquiry()
   const [room, setRoom] = useState(null)
@@ -46,10 +46,10 @@ export default function PlanView({ unit, flight, onSelectUnit }) {
       </div>
 
       <div className="grid flex-1 place-items-center overflow-hidden py-6 [perspective:1200px]">
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait">
           <motion.div
-            key={`${unit.id}-${flight}`}
-            className="w-full"
+            key={unit.id}
+            className={`w-full ${planClassName}`}
             initial={{ opacity: 0, scale: 0.4, x: -120, y: 40, rotateX: 35 }}
             animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotateX: 0 }}
             exit={{ opacity: 0, scale: 1.25, transition: { duration: 0.18, ease: 'easeIn' } }}

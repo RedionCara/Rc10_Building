@@ -1,9 +1,8 @@
 import { MotionConfig } from 'framer-motion'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import Footer from './components/layout/Footer'
 import Navbar from './components/layout/Navbar'
 import WhatsAppButton from './components/layout/WhatsAppButton'
-import FloorSelector from './components/sections/FloorSelector'
 import Hero from './components/sections/Hero'
 import Lobby from './components/sections/Lobby'
 import Location from './components/sections/Location'
@@ -15,6 +14,7 @@ import { useLanguage } from './i18n/LanguageContext'
 
 export default function App() {
   const { t } = useLanguage()
+  const hero = useRef(null)
 
   // The browser looks for the #section before React has rendered it.
   useEffect(() => {
@@ -34,12 +34,11 @@ export default function App() {
       {/* Everything the open mobile menu must block sits inside #page. */}
       <div id="page">
         <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
-          <Hero />
+          <Hero ref={hero} />
           <Lobby />
           <Shops />
           <Offices />
-          <Residences />
-          <FloorSelector />
+          <Residences onSeeFloors={() => hero.current.openFloors()} />
           <Parking />
           <Location />
         </main>

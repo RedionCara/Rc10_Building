@@ -47,11 +47,14 @@ export default function ContactForm() {
   }, [done])
 
   // An enquire button elsewhere on the page starts a new inquiry.
-  useEffect(() => {
-    if (!topic.interest) return
-    setInvalid((current) => ({ ...current, interest: false }))
-    setStatus((current) => (current === 'sending' ? current : 'idle'))
-  }, [topic])
+  const [handledTopic, setHandledTopic] = useState(topic)
+  if (topic !== handledTopic) {
+    setHandledTopic(topic)
+    if (topic.interest) {
+      setInvalid((current) => ({ ...current, interest: false }))
+      setStatus((current) => (current === 'sending' ? current : 'idle'))
+    }
+  }
 
   const check = (field, value = values[field]) => setInvalid((current) => ({ ...current, [field]: !isValid(field, value) }))
 

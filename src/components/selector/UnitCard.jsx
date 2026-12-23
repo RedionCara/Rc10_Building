@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import { formatPrice } from '../../data/format'
 import { useLanguage } from '../../i18n/LanguageContext'
 import Button from '../ui/Button'
@@ -10,6 +11,23 @@ export function Status({ status }) {
       <span className={`h-2 w-2 rounded-full ${available ? 'bg-emerald-600' : 'border-2 border-slate-500'}`} aria-hidden="true" />
       {t(`selector.${status}`)}
     </span>
+  )
+}
+
+/** The card with a quick crossfade whenever the unit changes. */
+export function UnitCardSwap({ unit, onViewPlan }) {
+  return (
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.div
+        key={unit.id}
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, transition: { duration: 0.1 } }}
+        transition={{ duration: 0.25 }}
+      >
+        <UnitCard unit={unit} onViewPlan={onViewPlan} />
+      </motion.div>
+    </AnimatePresence>
   )
 }
 

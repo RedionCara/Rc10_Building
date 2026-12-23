@@ -41,7 +41,7 @@ export default function Parking() {
         </div>
 
         <SectionPager
-          previous={{ id: 'floor-selector', labelKey: 'nav.selector' }}
+          previous={{ id: 'residences', labelKey: 'nav.residences' }}
           current="parking.title"
           next={{ id: 'location', labelKey: 'nav.location' }}
         />
