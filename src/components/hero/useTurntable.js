@@ -9,10 +9,12 @@ const THRESHOLD = 6
 const EASE = [0.4, 0, 0.1, 1]
 /** Seconds the camera takes from the street to above, and the longest wait for its pictures. */
 const CLIMB = 2
-const PATIENCE = 3000
+const PATIENCE = 9000
 
 /** Every 10th picture first, then the ones between, so turning works before all have arrived. */
 const ORDER = [...new Set([10, 5, 2, 1].flatMap((step) => Array.from({ length: Math.ceil(FRAMES / step) }, (_, i) => (HOME + i * step) % FRAMES)))]
+/** So many of them are enough to turn it. */
+const FIRST = 18
 /** The ones halfway come last, and not on small screens, where a step is only a few pixels. */
 const BETWEEN = ORDER.map((frame) => frame + 0.5)
 const isLarge = () => window.matchMedia('(min-width: 64rem)').matches
@@ -151,7 +153,15 @@ export function useTurntable() {
       if (m.fetched.has(which)) return
       m.fetched.add(which)
       const queue = isLarge() ? [...ORDER, ...BETWEEN] : [...ORDER]
-      await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await load('small', which, queue.shift()) }))
+      const first = queue.length - FIRST
+      const work = async () => {
+        while (queue.length) {
+          // Enough to turn it comes first, then the climb, then the rest.
+          if (queue.length <= first && !m.drag) await m.climb?.all
+          if (queue.length) await load('small', which, queue.shift())
+        }
+      }
+      await Promise.all(Array.from({ length: 6 }, work))
     },
     [load],
   )
@@ -262,20 +272,19 @@ export function useTurntable() {
       for (const key of [...m.pictures.keys()]) if (key.startsWith('rise/')) m.pictures.delete(key)
       const queue = [...CLIMB_ORDER]
       let left = CLIMB_START
-      const ready = new Promise((resolve) => {
-        const work = async () => {
-          while (queue.length && m.climb?.column === column) {
-            await load('rise', column, queue.shift())
-            if (--left === 0) resolve()
-          }
+      let begin
+      const mine = { column, ready: new Promise((resolve) => (begin = resolve)) }
+      m.climb = mine
+      load('small', 'above', column)
+      load('small', 'street', column)
+      const work = async () => {
+        while (queue.length && m.climb === mine) {
+          await load('rise', column, queue.shift())
+          if (--left === 0) begin()
         }
-        m.climb = { column }
-        load('small', 'above', column)
-        load('small', 'street', column)
-        for (let i = 0; i < 6; i++) work()
-      })
-      m.climb.ready = ready
-      return ready
+      }
+      mine.all = Promise.all(Array.from({ length: 8 }, work))
+      return mine.ready
     },
     [load],
   )
@@ -350,7 +359,6 @@ export function useTurntable() {
         const angle = nearestRise(m.angle)
         const late = setTimeout(() => m.trip === trip && setWaiting(true), 450)
         const enough = Promise.race([fetchRise(frameOf(angle)), new Promise((resolve) => setTimeout(resolve, PATIENCE))])
-        load('sharp', to, frameOf(angle))
         const distance = Math.abs(angle - m.angle)
         if (distance > 0.01)
           await new Promise((resolve) => {
@@ -360,6 +368,7 @@ export function useTurntable() {
         clearTimeout(late)
         if (trip !== m.trip) return
         setWaiting(false)
+        load('sharp', to, frameOf(angle))
       }
       const canvas = canvasRef.current
       const column = m.frame
@@ -397,7 +406,7 @@ export function useTurntable() {
   useEffect(() => {
     const { saveData, effectiveType = '4g' } = navigator.connection ?? {}
     if (!calm || turning || reduceMotion || saveData || effectiveType !== '4g') return
-    const timer = setTimeout(() => fetchRise(frameOf(nearestRise(angleOf(frame)))), 900)
+    const timer = setTimeout(() => fetchRise(frameOf(nearestRise(angleOf(frame)))), 400)
     return () => clearTimeout(timer)
   }, [calm, turning, frame, reduceMotion, fetchRise])
 
