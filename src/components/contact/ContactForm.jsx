@@ -1,32 +1,38 @@
-import { CircleAlert, CircleCheck, LoaderCircle, X } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, LockKeyhole, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useInquiry } from '../../context/InquiryContext'
 import { whatsapp } from '../../data/contact'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { submitInquiry } from '../../services/inquiry'
 import Button from '../ui/Button'
-import { FIELDS, isValid } from './validation'
+import InterestChips from './InterestChips'
+import { FIELDS, isValid, PHONE_START, tidyPhone } from './validation'
 
-const INTERESTS = ['1+1', '2+1', '3+1', 'penthouse', 'office', 'retail', 'parking']
-const EMPTY = { name: '', email: '', phone: '' }
+const EMPTY = { name: '', email: '', phone: '', message: '' }
 
 const control =
-  'mt-2 block min-h-12 w-full rounded-md border bg-white/5 px-4 text-base text-white transition-colors duration-200 ' +
-  'hover:border-white/50 focus:border-terracotta focus:bg-white/10'
+  'mt-2 block min-h-11 w-full rounded-lg border bg-[#1a2a3f] px-3.5 text-base text-white transition-[color,background-color,border-color,box-shadow] ' +
+  'duration-200 placeholder:text-[#8e9db1] hover:border-sand/50 focus:border-sand focus:bg-[#1f3149] focus:shadow-[0_0_0_4px_rgb(200_122_74/0.22)] ' +
+  'focus-visible:outline-none sm:text-[0.9375rem]'
+const labelStyle = 'text-xs font-medium uppercase tracking-[0.05em] text-[#c3cedc]'
+
+function ErrorNote({ id, children }) {
+  return (
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-sm text-[#ffb4a2]">
+      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {children}
+    </p>
+  )
+}
 
 function Field({ id, label, error, children }) {
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-medium text-white/85">
+      <label htmlFor={id} className={labelStyle}>
         {label}
       </label>
       {children}
-      {error && (
-        <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-sm text-[#ffb4a2]">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote id={`${id}-error`}>{error}</ErrorNote>}
     </div>
   )
 }
@@ -58,21 +64,27 @@ export default function ContactForm() {
 
   const check = (field, value = values[field]) => setInvalid((current) => ({ ...current, [field]: !isValid(field, value) }))
 
+  const update = (field, value) => {
+    setDetails((current) => ({ ...current, [field]: value }))
+    if (invalid[field]) check(field, value)
+  }
+  const chooseInterest = (interest) => {
+    setTopic({ interest, unitId: '' })
+    if (invalid.interest) check('interest', interest)
+  }
+
   // Validate on blur; once a field shows an error, re-check it while typing.
   const bind = (field) => ({
     id: `contact-${field}`,
     name: field,
     required: true,
     value: values[field],
+    placeholder: t(`form.placeholders.${field}`),
     'aria-invalid': Boolean(invalid[field]),
     'aria-describedby': invalid[field] ? `contact-${field}-error` : undefined,
-    className: `${control} ${invalid[field] ? 'border-[#ffb4a2]' : 'border-white/25'}`,
+    className: `${control} ${invalid[field] ? 'border-[#ffb4a2]' : 'border-white/15'}`,
     onBlur: () => values[field] && check(field),
-    onChange: ({ target }) => {
-      if (field === 'interest') setTopic({ interest: target.value, unitId: '' })
-      else setDetails((current) => ({ ...current, [field]: target.value }))
-      if (invalid[field]) check(field, target.value)
-    },
+    onChange: ({ target }) => update(field, target.value),
   })
   const error = (field) => invalid[field] && t(`form.errors.${field}`)
 
@@ -86,17 +98,19 @@ export default function ContactForm() {
     }
 
     const space = t('form.options')[values.interest] + (topic.unitId && ` (${t('selector.unit')} ${topic.unitId})`)
+    const note = values.message.trim()
     const message = [
       `${t('form.name')}: ${values.name.trim()}`,
       `${t('form.email')}: ${values.email.trim()}`,
       `${t('form.phone')}: ${values.phone.trim()}`,
       `${t('form.interest')}: ${space}`,
+      ...(note ? [`${t('form.message')}: ${note}`] : []),
     ].join('\n')
 
     setStatus('sending')
     try {
       const result = await submitInquiry(
-        { ...values, unit: topic.unitId || null, language },
+        { ...values, message: note, unit: topic.unitId || null, language },
         { subject: `${t('form.subject')}: ${space}`, message },
       )
       setWhatsappLink(whatsapp(`${t('form.subject')}\n${message}`))
@@ -132,31 +146,39 @@ export default function ContactForm() {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-      <p className="text-sm text-white/70">{t('form.required')}</p>
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       <Field id="contact-name" label={t('form.name')} error={error('name')}>
         <input type="text" autoComplete="name" {...bind('name')} />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field id="contact-email" label={t('form.email')} error={error('email')}>
           <input type="email" autoComplete="email" {...bind('email')} />
         </Field>
         <Field id="contact-phone" label={t('form.phone')} error={error('phone')}>
-          <input type="tel" autoComplete="tel" {...bind('phone')} />
+          <input
+            type="tel"
+            autoComplete="tel"
+            {...bind('phone')}
+            onFocus={() => !values.phone && update('phone', PHONE_START)}
+            onBlur={() => {
+              const phone = tidyPhone(values.phone)
+              setDetails((current) => ({ ...current, phone }))
+              if (phone) check('phone', phone)
+            }}
+          />
         </Field>
       </div>
-      <Field id="contact-interest" label={t('form.interest')} error={error('interest')}>
-        <select {...bind('interest')}>
-          <option value="" className="text-navy">
-            {t('form.choose')}
-          </option>
-          {INTERESTS.map((option) => (
-            <option key={option} value={option} className="text-navy">
-              {t('form.options')[option]}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <div>
+        <InterestChips
+          id="contact-interest"
+          value={values.interest}
+          onChange={chooseInterest}
+          invalid={Boolean(invalid.interest)}
+          describedBy={invalid.interest ? 'contact-interest-error' : undefined}
+          legendClassName={labelStyle}
+        />
+        {invalid.interest && <ErrorNote id="contact-interest-error">{error('interest')}</ErrorNote>}
+      </div>
       {topic.unitId && (
         <p className="flex items-center justify-between gap-3 rounded-md bg-terracotta/20 pl-4 text-sm">
           <span>
@@ -173,10 +195,28 @@ export default function ContactForm() {
         </p>
       )}
 
-      <Button type="submit" disabled={status === 'sending'} className="mt-1 min-h-13 disabled:opacity-60">
+      <Field id="contact-message" label={t('form.messageLabel')}>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows={2}
+          maxLength={1000}
+          value={values.message}
+          placeholder={t('form.placeholders.message')}
+          onChange={({ target }) => update('message', target.value)}
+          className={`${control} resize-y border-white/15 py-2.5 leading-relaxed`}
+        />
+      </Field>
+
+      <Button type="submit" disabled={status === 'sending'} className="copper mt-1 min-h-12 !whitespace-normal !text-[0.8125rem] disabled:opacity-60 sm:!text-sm">
         {status === 'sending' && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {t(status === 'sending' ? 'form.sending' : 'form.submit')}
+        {status !== 'sending' && <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />}
       </Button>
+      <p className="flex items-start justify-center gap-1.5 text-xs leading-relaxed text-[#a3b1c4]">
+        <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+        {t('form.privacy')}
+      </p>
       <div role="alert">{status === 'failed' && <p className="text-sm text-[#ffb4a2]">{t('form.errors.send')}</p>}</div>
     </form>
   )

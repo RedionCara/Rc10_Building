@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 
-/** Returns the id of the section currently crossing the middle of the viewport. */
-export function useActiveSection(ids) {
+/**
+ * Returns the id of the section currently crossing the middle of the viewport.
+ * `page` changes when the sections on screen are replaced by another page's.
+ */
+export function useActiveSection(ids, page) {
   const [active, setActive] = useState(ids[0])
 
   useEffect(() => {
@@ -16,7 +19,7 @@ export function useActiveSection(ids) {
       .filter(Boolean)
       .forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-  }, [ids])
+  }, [ids, page])
 
   return active
 }

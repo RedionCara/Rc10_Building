@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Opened by render_views.mjs through the dev server. Not part of the site. -->
+<meta charset="utf-8" />
+<body style="margin: 0"><div id="box" style="position: relative; width: 800px; height: 600px"></div></body>
+<script type="module">
+  import { createEngine } from '/src/components/viewer/engine.js'
+  import { findSpace } from '/src/data/nexus12Manifest.js'
+
+  if (location.hash === '#textures') {
+    const { paint } = await import('./paint.js')
+    window.textures = Object.fromEntries(Object.entries(paint()).map(([name, canvas]) => [name, canvas.toDataURL('image/png').split(',')[1]]))
+  }
+  const engine = location.hash === '#textures' ? null : await createEngine({ box: document.getElementById('box'), calm: true })
+  let loaded
+  window.picture = async (id, w, h, options) => {
+    if (loaded !== id) {
+      const space = findSpace(id)
+      const plan = await (await fetch(`/src/data/plans/${space.plan}.json`)).json()
+      await engine.load(plan, space)
+      loaded = id
+    }
+    const blob = await engine.picture(w, h, options)
+    return new Promise((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result.split(',')[1])
+      reader.readAsDataURL(blob)
+    })
+  }
+  window.ready = true
+</script>

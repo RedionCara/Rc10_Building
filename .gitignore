@@ -4,4 +4,9 @@ dist
 
 # Source material kept out of the public repository
 *.docx
-renders
+/renders
+
+# Working notes and helpers
+/guides
+/docs/render-pipeline
+/scripts/plans/prompts.mjs

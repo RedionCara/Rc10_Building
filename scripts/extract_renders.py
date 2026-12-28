@@ -20,7 +20,6 @@ def row(prefix, names, columns, top, bottom):
 # source file -> {output name: (left, top, right, bottom)}
 CROPS = {
     "houseDesign1": {
-        "building-exterior": (96, 172, 272, 388),
         "room-living": (909, 196, 1308, 343),
         "room-kitchen": (472, 518, 872, 668),
         "room-bedroom": (908, 522, 1308, 711),
@@ -30,11 +29,6 @@ CROPS = {
         "plan-isometric-2plus1": (190, 230, 494, 470),
         **row("residences", ["living", "kitchen", "bedroom"],
               [(549, 745), (763, 960), (979, 1175)], 523, 630),
-    },
-    "lobbyDesign": {
-        "lobby-hero": (565, 92, 1175, 498),
-        **row("lobby", ["elevators", "concierge", "mailroom"],
-              [(565, 756), (774, 965), (984, 1175)], 518, 617),
     },
     "shopsDesign": {
         "shops-hero": (521, 249, 1175, 507),
@@ -59,21 +53,6 @@ CROPS = {
 }
 
 
-def clean_building(image):
-    """Remove the highlight band baked into the mockup, then upscale smoothly.
-
-    The band is covered with the same windows from two storeys higher.
-    """
-    donor = ImageChops.offset(image, 0, 22)
-    mask = Image.new("L", image.size, 0)
-    ImageDraw.Draw(mask).polygon(
-        [(75, 136), (115, 129), (176, 134), (176, 154), (115, 150), (75, 153)], fill=255
-    )
-    image = Image.composite(donor, image, mask.filter(ImageFilter.GaussianBlur(1)))
-    size = (image.width * 4, image.height * 4)
-    return image.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
-
-
 def cut_out_plan(image):
     """Make the plain background around the 3D plan transparent."""
     image = image.resize((image.width * 3, image.height * 3), Image.LANCZOS)
@@ -95,8 +74,6 @@ def main():
         with Image.open(SOURCE / f"{source}.jpeg") as image:
             for name, box in crops.items():
                 cropped = image.convert("RGB").crop(box)
-                if name == "building-exterior":
-                    cropped = clean_building(cropped)
                 if name == "plan-isometric-2plus1":
                     cropped = cut_out_plan(cropped)
                 cropped.save(TARGET / f"{name}.webp", quality=90, method=6)

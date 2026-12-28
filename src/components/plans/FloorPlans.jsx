@@ -3,6 +3,14 @@ import { useLanguage } from '../../i18n/LanguageContext'
 
 const NAVY = '#1b2a41'
 
+// Floor and furniture colours that tell the zones of a plan apart.
+const ZONES = {
+  orange: { floor: '#f9d5bd', item: '#dd9468' },
+  teal: { floor: '#aeddd3', item: '#6cb3a5' },
+  blue: { floor: '#b3cbea', item: '#7c9dcb' },
+  sand: { floor: '#fbf0d6', item: '#e6cb90' },
+}
+
 function Plan({ title, height = 240, children }) {
   return (
     <svg viewBox={`0 0 360 ${height}`} className="w-full" role="img" aria-label={title}>
@@ -38,38 +46,10 @@ const Stairs = ({ x, y, steps = 8, h = 30 }) => (
   <path d={Array.from({ length: steps }, (_, i) => `M${x + i * 7} ${y}v${h}`).join('')} stroke={NAVY} />
 )
 
-const Desks = ({ x, y, cols, rows }) =>
+const Desks = ({ x, y, cols, rows, fill = '#c9d1dc' }) =>
   Array.from({ length: cols * rows }, (_, i) => (
-    <rect key={i} x={x + (i % cols) * 26} y={y + Math.floor(i / cols) * 18} width="18" height="9" rx="1" fill="#c9d1dc" />
+    <rect key={i} x={x + (i % cols) * 26} y={y + Math.floor(i / cols) * 18} width="18" height="9" rx="1" fill={fill} />
   ))
-
-export function LobbyPlan() {
-  const { t } = useLanguage()
-  const p = (key) => t(`lobby.plan.${key}`)
-
-  return (
-    <Plan title={t('lobby.planCaption')}>
-      <Room x={3} y={3} w={104} h={96} label={p('reception')}>
-        <path d="M24 30h62v18H24z" fill="#c87a4a" fillOpacity="0.35" />
-      </Room>
-      <Room x={107} y={3} w={164} h={70} label={p('elevators')}>
-        <Lifts x={138} y={14} />
-      </Room>
-      <Room x={271} y={3} w={86} h={120} />
-      <Room x={3} y={161} w={120} h={76} label={p('mailroom')}>
-        <path d="M14 172h98m-98 12h98m-84-12v12m16-12v12m16-12v12m16-12v12m16-12v12" stroke={NAVY} fill="none" />
-      </Room>
-      <Room x={176} y={161} w={95} h={76} label={p('stairs')}>
-        <Stairs x={196} y={175} />
-      </Room>
-      <Room x={271} y={161} w={86} h={76} />
-      <text x="190" y="122" textAnchor="middle" fontSize="13" fontWeight="700" fill={NAVY}>{p('lobby')}</text>
-      <path d="M3 108v44" stroke="#ffffff" strokeWidth="8" />
-      <path d="M3 108a22 22 0 0 1 22 22a22 22 0 0 1-22 22" fill="none" stroke="#c87a4a" strokeWidth="2" />
-      <text x="34" y="134" fontSize="10" fontWeight="600" fill="#9a5530">{p('entrance')}</text>
-    </Plan>
-  )
-}
 
 export function OfficePlan({ level }) {
   const { t } = useLanguage()
@@ -77,26 +57,29 @@ export function OfficePlan({ level }) {
 
   return (
     <Plan title={t(`offices.planCaption.floor${level}`)}>
-      <Room x={3} y={3} w={80} h={78} label={p('conference')}>
-        <rect x="18" y="24" width="50" height="22" rx="11" fill="#c9d1dc" />
+      <rect x="3" y="3" width="354" height="234" fill="#fdf6ec" />
+      <rect x="84" y="4" width="152" height="66" fill={ZONES.orange.floor} />
+      <rect x="84" y="171" width="152" height="65" fill={ZONES.teal.floor} />
+      <Room x={3} y={3} w={80} h={78} label={p('conference')} fill={ZONES.orange.floor}>
+        <rect x="18" y="24" width="50" height="22" rx="11" fill={ZONES.orange.item} />
       </Room>
-      <Room x={3} y={81} w={80} h={78} label={p('suites')}>
-        <Desks x={20} y={100} cols={2} rows={2} />
+      <Room x={3} y={81} w={80} h={78} label={p('suites')} fill={ZONES.orange.floor}>
+        <Desks x={20} y={100} cols={2} rows={2} fill={ZONES.orange.item} />
       </Room>
-      <Room x={3} y={159} w={80} h={78} label={p('suites')}>
-        <Desks x={20} y={178} cols={2} rows={2} />
+      <Room x={3} y={159} w={80} h={78} label={p('suites')} fill={ZONES.orange.floor}>
+        <Desks x={20} y={178} cols={2} rows={2} fill={ZONES.orange.item} />
       </Room>
-      <Room x={132} y={70} w={104} h={100} label={p('core')} fill="#f1f3f7">
+      <Room x={132} y={70} w={104} h={100} label={p('core')} fill="#ffffff">
         <Lifts x={140} y={80} size={24} />
         <Stairs x={158} y={116} h={28} />
       </Room>
-      <Desks x={98} y={18} cols={5} rows={3} />
-      <Desks x={98} y={188} cols={5} rows={2} />
+      <Desks x={98} y={18} cols={5} rows={3} fill={ZONES.orange.item} />
+      <Desks x={98} y={188} cols={5} rows={2} fill={ZONES.teal.item} />
       <text x="156" y="232" textAnchor="middle" fontSize="10" fontWeight="600" fill={NAVY}>{p('coworking')}</text>
       {level === 2 ? (
-        <Room x={248} y={3} w={109} h={234} label={p('gym')} fill="#f7ece4">
+        <Room x={248} y={3} w={109} h={234} label={p('gym')} fill={ZONES.blue.floor}>
           {[24, 62, 100, 138, 176].map((y) => (
-            <g key={y} fill="#c87a4a" fillOpacity="0.5">
+            <g key={y} fill={ZONES.blue.item}>
               <rect x="266" y={y} width="28" height="14" rx="3" />
               <rect x="312" y={y} width="28" height="14" rx="3" />
             </g>
@@ -104,11 +87,11 @@ export function OfficePlan({ level }) {
         </Room>
       ) : (
         <>
-          <Room x={272} y={3} w={85} h={120} label={p('suites')}>
-            <Desks x={292} y={28} cols={2} rows={4} />
+          <Room x={272} y={3} w={85} h={120} label={p('suites')} fill={ZONES.blue.floor}>
+            <Desks x={292} y={28} cols={2} rows={4} fill={ZONES.blue.item} />
           </Room>
-          <Room x={272} y={123} w={85} h={114} label={p('kitchen')}>
-            <circle cx="314" cy="168" r="18" fill="#c9d1dc" />
+          <Room x={272} y={123} w={85} h={114} label={p('kitchen')} fill={ZONES.sand.floor}>
+            <circle cx="314" cy="168" r="18" fill={ZONES.sand.item} />
           </Room>
         </>
       )}
@@ -119,16 +102,16 @@ export function OfficePlan({ level }) {
 export function GymPlan() {
   const { t } = useLanguage()
   const p = (key) => t(`gym.plan.${key}`)
-  const machines = (x, y, n) =>
-    Array.from({ length: n }, (_, i) => <rect key={i} x={x + i * 22} y={y} width="12" height="32" rx="3" fill="#c9d1dc" />)
+  const machines = (x, y, n, zone) =>
+    Array.from({ length: n }, (_, i) => <rect key={i} x={x + i * 22} y={y} width="12" height="32" rx="3" fill={zone.item} />)
 
   return (
     <Plan title={t('gym.planCaption')}>
-      <Room x={3} y={3} w={120} h={130} label={p('cardio')}>{machines(18, 30, 4)}</Room>
-      <Room x={123} y={3} w={100} h={130} label={p('strength')}>{machines(138, 30, 4)}</Room>
-      <Room x={223} y={3} w={72} h={130} label={p('yoga')} fill="#f7ece4">{machines(234, 30, 3)}</Room>
-      <Room x={295} y={3} w={62} h={130} label={p('terrace')} fill="#e6f0e4">
-        {[24, 54, 84].map((y) => <circle key={y} cx="326" cy={y} r="10" fill="#9bbf94" />)}
+      <Room x={3} y={3} w={120} h={130} label={p('cardio')} fill={ZONES.orange.floor}>{machines(18, 30, 4, ZONES.orange)}</Room>
+      <Room x={123} y={3} w={100} h={130} label={p('strength')} fill={ZONES.blue.floor}>{machines(138, 30, 4, ZONES.blue)}</Room>
+      <Room x={223} y={3} w={72} h={130} label={p('yoga')} fill={ZONES.sand.floor}>{machines(234, 30, 3, ZONES.sand)}</Room>
+      <Room x={295} y={3} w={62} h={130} label={p('terrace')} fill={ZONES.teal.floor}>
+        {[24, 54, 84].map((y) => <circle key={y} cx="326" cy={y} r="10" fill={ZONES.teal.item} />)}
       </Room>
       <Room x={3} y={145} w={140} h={92} label={p('changing')}>
         <path d="M15 160h112m-90 0v30m22-30v30m22-30v30m22-30v30" stroke={NAVY} fill="none" />

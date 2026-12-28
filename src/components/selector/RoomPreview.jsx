@@ -1,13 +1,41 @@
 import { ArrowLeft } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { IMAGES } from '../../data/images'
+import { tourOf } from '../../data/tours'
 import { roomPhoto } from '../../data/typologyPlans'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { planRooms } from '../plans/TypologyPlan'
+import { loadTour } from '../tour/loadTour'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 
-/** Full-screen interior preview of one room, with shortcuts to the others. */
-export default function RoomPreview({ unit, rooms, room, onChange, onClose }) {
+const RoomTour = lazy(() => loadTour().catch(() => ({ default: NoTour })))
+function NoTour({ onFail }) {
+  useEffect(onFail, [onFail])
+  return null
+}
+
+/** Full-screen view of one room, with shortcuts to the others: a 360° tour where there is one, otherwise a photo. */
+export default function RoomPreview(props) {
   const { t } = useLanguage()
+  const tour = tourOf(props.unit)
+  const [failed, setFailed] = useState(false)
+  const onFail = useCallback(() => setFailed(true), [])
+
+  // A tour can show other rooms than there are photos of.
+  if (!tour || failed) return <RoomPhoto {...props} rooms={planRooms(props.unit.type)} />
+  return (
+    <Modal bleed label={t('selector.tour.title')} onClose={props.onClose}>
+      <Suspense fallback={null}>
+        <RoomTour {...props} tour={tour} onFail={onFail} />
+      </Suspense>
+    </Modal>
+  )
+}
+
+function RoomPhoto({ unit, rooms, room: wanted, onChange, onClose }) {
+  const { t } = useLanguage()
+  const room = rooms.includes(wanted) ? wanted : rooms[0]
   const name = t(`selector.rooms.${room}`)
 
   return (

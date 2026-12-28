@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react'
+import { CONTACT_LINK } from '../data/navigation'
 
 const InquiryContext = createContext(null)
 
@@ -11,7 +12,7 @@ export function InquiryProvider({ children }) {
       topic,
       setTopic,
       /** Spread on a link: <Button {...inquire('2+1', '4B')}> */
-      inquire: (interest, unitId = '') => ({ href: '#location', onClick: () => setTopic({ interest, unitId }) }),
+      inquire: (interest, unitId = '') => ({ to: CONTACT_LINK, onClick: () => setTopic({ interest, unitId }) }),
     }),
     [topic],
   )

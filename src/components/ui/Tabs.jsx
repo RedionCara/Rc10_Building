@@ -12,7 +12,7 @@ export default function Tabs({ id, label, tabs, value, onChange }) {
   }
 
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mx-auto flex w-fit max-w-full rounded-full border border-navy/10 bg-white p-1 shadow-sm">
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mx-auto flex w-fit max-w-full rounded-full border border-navy/10 bg-white p-1 text-center shadow-sm">
       {tabs.map((tab) => {
         const selected = tab.id === value
         return (
@@ -32,6 +32,7 @@ export default function Tabs({ id, label, tabs, value, onChange }) {
             {selected && (
               <motion.span
                 layoutId={`${id}-indicator`}
+                layoutDependency={value}
                 className="absolute inset-0 rounded-full bg-navy"
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               />

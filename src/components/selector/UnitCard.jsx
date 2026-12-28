@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { formatPrice } from '../../data/format'
+import { formatArea, formatPrice } from '../../data/format'
 import { useLanguage } from '../../i18n/LanguageContext'
 import Button from '../ui/Button'
 
@@ -35,7 +35,8 @@ export function UnitCardSwap({ unit, onViewPlan }) {
 export default function UnitCard({ unit, onViewPlan }) {
   const { t, language } = useLanguage()
   const rows = [
-    ['area', `${unit.area} m²`],
+    ['area', formatArea(unit.area, language)],
+    ...(unit.side ? [['side', `${t(`selector.sides.${unit.side}`)}*`]] : []),
     ['price', formatPrice(unit.price, language)],
     ['status', <Status key="status" status={unit.status} />],
   ]
@@ -56,7 +57,8 @@ export default function UnitCard({ unit, onViewPlan }) {
           </div>
         ))}
       </dl>
-      <Button onClick={onViewPlan} className="mt-4 w-full !px-2 !text-[0.6875rem]">
+      {unit.side && <p className="mt-2 text-[0.6875rem] leading-snug text-slate-600">* {t('selector.sideNote')}</p>}
+      <Button pill onClick={onViewPlan} className="mt-4 w-full !px-2 !text-[0.6875rem]">
         {t('selector.viewPlan')}
       </Button>
     </div>

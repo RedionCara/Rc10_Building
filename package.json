@@ -6,16 +6,23 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pages": "vite build --base=/Rc10_Building/",
     "preview": "vite preview",
-    "check:i18n": "node scripts/check-translations.mjs"
+    "check:i18n": "node scripts/check-translations.mjs",
+    "plans:build": "python scripts/plans/build.py",
+    "plans:render": "node scripts/plans/render_views.mjs",
+    "plans:textures": "node scripts/plans/render_views.mjs --textures"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.96.0",
+    "maplibre-gl": "^6.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

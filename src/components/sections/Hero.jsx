@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { Building2, Crown, Dumbbell, Grid2x2, Layers, Star } from 'lucide-react'
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { getFloor } from '../../data/floorsData'
 import { useFloorSelection } from '../../hooks/useFloorSelection'
 import { useLanguage } from '../../i18n/LanguageContext'
 import ExitSync from '../hero/ExitSync'
@@ -8,12 +10,27 @@ import HeroExplorer from '../hero/HeroExplorer'
 import HeroFacade from '../hero/HeroFacade'
 import { MORPH } from '../hero/motion'
 import { useGlide } from '../hero/useGlide'
+import LotusIcon from '../ui/LotusIcon'
 
-const STATS = ['floors', 'offices', 'residential', 'penthouse']
+// Each number stands between two icons.
+const STATS = {
+  floors: [Building2, Layers],
+  offices: [LotusIcon, Dumbbell],
+  residential: [Building2, Grid2x2],
+  penthouse: [Crown, Star],
+}
 const NAVBAR_HEIGHT = 80
 
-const EXPANDED_GRID =
-  'grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[min(56%,calc(var(--stage-height)*1.1))_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr]'
+// On large screens the text and the photo overlap in the middle column, where the
+// photo is cut at an angle.
+const HERO_GRID = 'lg:grid-cols-[41.4%_13.8%_minmax(0,1fr)]'
+const EXPANDED_GRID = 'grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr]'
+const GRIDS = {
+  hero: HERO_GRID,
+  floors: `${EXPANDED_GRID} lg:grid-cols-[min(56%,calc(var(--stage-height)*1.2))_minmax(0,1fr)]`,
+  // The plan is the subject here, so it gets the wider column.
+  plan: `${EXPANDED_GRID} lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]`,
+}
 
 /**
  * The first screen. "View floors" or the photo turns it, in place, into the
@@ -57,6 +74,20 @@ export default function Hero({ ref }) {
     show('plan')
   }
 
+  // Choosing what is already chosen opens its plan, like the button on its card.
+  // A floor with a single home counts as that home.
+  const pick = {
+    ...selection,
+    selectUnit(id) {
+      if (view === 'floors' && id === selection.selected.id) show('plan')
+      else selection.selectUnit(id)
+    },
+    selectFloor(level) {
+      if (view === 'floors' && level === selection.selected.level && getFloor(level).units.length === 1) show('plan')
+      else selection.selectFloor(level)
+    },
+  }
+
   useImperativeHandle(ref, () => ({
     openFloors() {
       // Already open: nothing will change below, so go up to it from here.
@@ -93,11 +124,11 @@ export default function Hero({ ref }) {
   })
 
   return (
-    <section id="building" ref={sectionRef} className="bg-navy text-white">
-      {isFloorSelectorExpanded && <h1 className="sr-only">{t('hero.title')}</h1>}
+    <section id="building" ref={sectionRef} className="hero-surface text-white">
+      {isFloorSelectorExpanded && <h1 className="sr-only">{Object.values(t('hero.title')).join(' ')}</h1>}
       <div
         className={`grid [--stage-height:max(34rem,calc(100dvh-12rem))] lg:min-h-(--stage-height) ${
-          layoutView === 'hero' ? 'lg:grid-cols-2' : EXPANDED_GRID
+          GRIDS[layoutView]
         }`}
       >
         <ExitSync onExit={settle}>
@@ -107,7 +138,7 @@ export default function Hero({ ref }) {
                 key="explorer"
                 planOpen={isPlanOpen}
                 opening={layoutView === 'hero'}
-                selection={selection}
+                selection={pick}
                 titleRef={titleRef}
                 onViewPlan={viewPlan}
                 onBack={() => show('floors')}
@@ -128,7 +159,7 @@ export default function Hero({ ref }) {
         <HeroFacade
           view={layoutView}
           leaving={(view === 'hero') !== (layoutView === 'hero')}
-          selection={selection}
+          selection={pick}
           triggerRef={photoTrigger}
           onExplore={() => expandFrom(photoTrigger)}
           onViewPlan={viewPlan}
@@ -140,15 +171,19 @@ export default function Hero({ ref }) {
         layoutDependency={layoutView}
         transition={{ layout: MORPH }}
         aria-label={t('stats.label')}
-        className="relative grid grid-cols-2 border-t border-white/10 bg-navy text-white lg:grid-cols-4"
+        className="relative grid grid-cols-2 border-t border-terracotta/50 bg-midnight text-white lg:grid-cols-4"
       >
-        {STATS.map((key) => (
+        {Object.entries(STATS).map(([key, [Before, After]]) => (
           <div
             key={key}
-            className="flex min-h-28 flex-col-reverse items-center justify-center gap-1 border-white/10 px-4 py-5 text-center max-lg:border-b max-lg:odd:border-r lg:border-r lg:last:border-r-0"
+            className="flex min-h-28 flex-col-reverse items-center justify-center gap-1.5 border-white/10 px-4 py-5 text-center max-lg:border-b max-lg:odd:border-r lg:border-r lg:last:border-r-0 lg:last:pr-24 xl:last:pr-14"
           >
-            <dt className="text-xs font-medium uppercase tracking-[0.1em] text-white/70">{t(`stats.${key}.label`)}</dt>
-            <dd className="font-display text-4xl font-semibold text-terracotta">{t(`stats.${key}.value`)}</dd>
+            <dt className="text-xs font-medium uppercase tracking-[0.08em] text-[#b3c0d1]">{t(`stats.${key}.label`)}</dt>
+            <dd className="flex items-center gap-2.5 whitespace-nowrap font-display text-[2rem] font-semibold leading-none text-terracotta">
+              <Before className="h-6 w-6 shrink-0 text-sand" strokeWidth={1.4} aria-hidden="true" />
+              {t(`stats.${key}.value`)}
+              <After className="h-6 w-6 shrink-0 text-sand/45 max-[374px]:hidden" strokeWidth={1.4} aria-hidden="true" />
+            </dd>
           </div>
         ))}
       </motion.dl>

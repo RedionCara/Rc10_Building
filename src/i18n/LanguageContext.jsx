@@ -31,14 +31,12 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = t('meta.title')
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'))
     try {
       localStorage.setItem(STORAGE_KEY, language)
     } catch {
       // Not being able to remember the choice is harmless.
     }
-  }, [language, t])
+  }, [language])
 
   const value = useMemo(() => ({ language, setLanguage, t }), [language, t])
 

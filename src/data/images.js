@@ -1,4 +1,4 @@
-// Every photo in assets/images, addressable by file name: IMAGES['lobby-hero'].
+// Every photo in assets/images, addressable by file name: IMAGES['gym-hero'].
 const files = import.meta.glob('../assets/images/*.webp', { eager: true, import: 'default' })
 
 export const IMAGES = Object.fromEntries(

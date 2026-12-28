@@ -9,6 +9,7 @@ const PHOTOS = {
   living: 'room-living',
   kitchen: 'room-kitchen',
   bedroom: 'room-bedroom',
+  bathroom: 'room-bedroom',
   balcony: 'gym-terrace',
   workspace: 'offices-hero',
   meeting: 'offices-conference',
@@ -34,6 +35,7 @@ export const TYPOLOGY_PLANS = {
     hotspots: [
       { room: 'living', left: 70, top: 47 },
       { room: 'kitchen', left: 57, top: 22 },
+      { room: 'bathroom', left: 43, top: 17 },
       { room: 'bedroom', left: 45, top: 74 },
       { room: 'balcony', left: 84, top: 65 },
     ],
