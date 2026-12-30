@@ -27,6 +27,11 @@ const FAST = 150
 /** Milliseconds the building takes to follow the hand. It evens out the small steps of a mouse. */
 const FOLLOW = 45
 
+/** While somebody walks through a home, its pictures come first and the building waits. */
+const walkClosed = async () => {
+  while (document.querySelector('dialog[open]')) await new Promise((resolve) => setTimeout(resolve, 400))
+}
+
 /**
  * Turns the building: by dragging, with the arrows, or to show a home. Between street
  * and above the camera flies, like a drone. Draws the pictures on `canvasRef`; `view`
@@ -288,6 +293,7 @@ export function useTurntable(outlined) {
         while (queue.length) {
           // Enough to turn it comes first, then the climb, then the rest.
           if (queue.length <= first && !m.drag) await m.climb?.all
+          await walkClosed()
           if (queue.length) await load('small', which, queue.shift())
         }
       }
@@ -416,6 +422,8 @@ export function useTurntable(outlined) {
       load('small', 'street', column)
       const work = async () => {
         while (queue.length && m.climb === mine) {
+          await walkClosed()
+          if (!queue.length) return
           await load('rise', column, queue.shift())
           if (--left === 0) begin()
         }
