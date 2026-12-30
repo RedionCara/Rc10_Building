@@ -25,7 +25,8 @@ const KEPT = 3 // pictures kept on the graphics card
 const LEVEL = -4 // the usual height of the view, in degrees
 const levelOf = (p) => p.level ?? LEVEL
 const RAD = Math.PI / 180
-const smooth = (t) => t * t * t * (t * (6 * t - 15) + 10)
+// Never above 1: rounding could give 1.0000000000000002 just before the end, and a path has no place for that.
+const smooth = (t) => Math.min(1, t * t * t * (t * (6 * t - 15) + 10))
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 /** The same direction as `to`, reached from `from` by the shorter turn. */
 const nearest = (from, to) => from + ((((to - from) % 360) + 540) % 360) - 180
@@ -53,8 +54,13 @@ const FLY = {
     void main(){
       vec3 va = pos - pa, vb = pos - pb;
       float far = step(100., length(va));
-      float wa = (max(seen(da, va), far) + .0005) * (1. - k), wb = (max(seen(db, vb), far) + .0005) * k;
-      gl_FragColor = vec4((textureCube(a, va).rgb * wa + textureCube(b, vb).rgb * wb) / (wa + wb), 1.);
+      float sa = max(seen(da, va), far), sb = max(seen(db, vb), far);
+      float wa = (sa + .0005) * (1. - k), wb = (sb + .0005) * k;
+      vec3 c = (textureCube(a, va).rgb * wa + textureCube(b, vb).rgb * wb) / (wa + wb);
+      // What neither point can see gets the soft colour of the room, not a piece of something else.
+      float lost = 1. - smoothstep(0., .025, max(sa, sb));
+      if (lost > 0.) c = mix(c, mix(textureCube(a, va, 8.).rgb, textureCube(b, vb, 8.).rgb, k), lost);
+      gl_FragColor = vec4(c, 1.);
     }`,
 }
 const REACH = {

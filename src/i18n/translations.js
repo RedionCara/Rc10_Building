@@ -207,7 +207,7 @@ export const translations = {
       unitTypes: { '1+1': '1+1 Apartment', '2+1': '2+1 Apartment', '3+1': '3+1 Apartment', penthouse: 'Penthouse', office: 'Office Space' },
       rooms: {
         living: 'Living Room', kitchen: 'Kitchen', bathroom: 'Bathroom', bedroom: 'Master Bedroom', balcony: 'Balcony',
-        entry: 'Entrance', hall: 'Hall', day: 'Living Room & Kitchen', office: 'Home Office', bedroom2: 'Bedroom 2', bathroom2: 'Bathroom 2',
+        entry: 'Entrance', hall: 'Hall', day: 'Living Room & Kitchen', office: 'Home Office', bedroom2: 'Bedroom 2', bedroom3: 'Bedroom 3', bathroom2: 'Bathroom 2', balcony2: 'Balcony 2',
         workspace: 'Open Workspace', meeting: 'Meeting Room', lounge: 'Lounge & Kitchenette',
       },
     },
@@ -495,7 +495,7 @@ export const translations = {
       unitTypes: { '1+1': 'Apartament 1+1', '2+1': 'Apartament 2+1', '3+1': 'Apartament 3+1', penthouse: 'Penthouse', office: 'Hapësirë Zyre' },
       rooms: {
         living: 'Dhoma e Ndenjes', kitchen: 'Kuzhina', bathroom: 'Banjo', bedroom: 'Dhoma Kryesore e Gjumit', balcony: 'Ballkoni',
-        entry: 'Hyrja', hall: 'Holli', day: 'Ndenja & Kuzhina', office: 'Zyra në Shtëpi', bedroom2: 'Dhoma e Gjumit 2', bathroom2: 'Banjo 2',
+        entry: 'Hyrja', hall: 'Holli', day: 'Ndenja & Kuzhina', office: 'Zyra në Shtëpi', bedroom2: 'Dhoma e Gjumit 2', bedroom3: 'Dhoma e Gjumit 3', bathroom2: 'Banjo 2', balcony2: 'Ballkoni 2',
         workspace: 'Hapësira e Punës', meeting: 'Salla e Mbledhjeve', lounge: 'Salloni & Minikuzhina',
       },
     },

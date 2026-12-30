@@ -73,20 +73,21 @@ function goodsOn(k, kind, x0, x1, y, z, depth, s, seed) {
     food: ['#7d8f4e', '#c8693a', '#d8b04a', '#8d3f35', CREAM],
     care: [WHITE, '#8fb0c4', '#cfd8dc', '#5f7f9c'],
     store: [BLACK, CREAM, '#c08457', '#8f9194'],
+    books: ['#5c1318', '#23402f', '#1d2b4d', '#7a5a28', '#3a2016'],
     boxes: ['#c9b08c', '#b79c76', '#8f9194'],
   }[kind] ?? [CREAM, '#c08457', '#8f9194']
   let n = seed
   for (let x = x0; x < x1 - 0.07; ) {
     n = (n * 137 + 41) % 997
-    const width = 0.1 + (n % 9) * 0.014
-    const height = 0.12 + (n % 7) * 0.02
+    const width = kind === 'books' ? 0.045 + (n % 5) * 0.006 : 0.1 + (n % 9) * 0.014
+    const height = kind === 'books' ? 0.24 + (n % 5) * 0.018 : 0.12 + (n % 7) * 0.02
     if (n % 6) {
       const hex = colours[n % colours.length]
-      const right = Math.min(x + width - 0.015, x1)
+      const right = Math.min(x + width - (kind === 'books' ? 0 : 0.015), x1)
       if (kind === 'bread') k.ball('paint', (x + right) / 2, y + 0.05, z, width, 0.11, depth * 0.75, hex, 6)
       else k.box('paint', x, y, z - depth * 0.38, right, y + height, z + depth * 0.38, hex)
     }
-    x += width + 0.015
+    x += width + (kind === 'books' ? 0.004 : 0.015)
   }
 }
 
@@ -250,6 +251,7 @@ export const FURNITURE = {
   kitchen(k, h, w, d, o, s) {
     const tall = [o.fridge, o.tall].filter(Boolean).map(([a, b]) => [Math.min(a, b), Math.max(a, b)]).sort((a, b) => a[0] - b[0])
     const low = []
+    const front = s.front ? ['paint', s.front] : ['walnut', WALNUT]
     let from = -w / 2
     for (const [a, b] of tall) {
       if (a - from > 0.05) low.push([from, a])
@@ -257,7 +259,7 @@ export const FURNITURE = {
     }
     if (w / 2 - from > 0.05) low.push([from, w / 2])
     for (const [a, b] of tall) {
-      k.box('paint', a + 0.003, 0.06, -d / 2, b - 0.003, 2.4, d / 2, CHARCOAL)
+      k.box('paint', a + 0.003, 0.06, -d / 2, b - 0.003, 2.4, d / 2, s.front ?? CHARCOAL)
       k.box('metal', (a + b) / 2 - 0.004, 0.06, d / 2, (a + b) / 2 + 0.004, 2.38, d / 2 + 0.004, BLACK)
       k.box('metal', b - 0.06, 0.8, d / 2, b - 0.044, 1.6, d / 2 + 0.026, BRONZE)
       k.cap(a, -d / 2, b, d / 2, 0, 2.4, '#505257')
@@ -265,14 +267,14 @@ export const FURNITURE = {
     for (const [a, b] of low) {
       const wide = b - a
       k.box('paint', a, 0, -d / 2, b, 0.08, d / 2 - 0.06, BLACK)
-      k.box('walnut', a, 0.08, -d / 2, b, 0.88, d / 2 - 0.02, WALNUT)
+      k.box(front[0], a, 0.08, -d / 2, b, 0.88, d / 2 - 0.02, front[1])
       const doors = Math.max(1, Math.round(wide / 0.6))
-      spread(doors, wide).forEach((x) => k.box('walnut', a + wide / 2 + x - wide / doors / 2 + 0.004, 0.09, d / 2 - 0.02, a + wide / 2 + x + wide / doors / 2 - 0.004, 0.84, d / 2, WALNUT))
+      spread(doors, wide).forEach((x) => k.box(front[0], a + wide / 2 + x - wide / doors / 2 + 0.004, 0.09, d / 2 - 0.02, a + wide / 2 + x + wide / doors / 2 - 0.004, 0.84, d / 2, front[1]))
       k.box(s.stone, a, 0.88, -d / 2, b, 0.92, d / 2 + 0.012, '#ffffff')
       k.box(s.stone, a, 0.92, -d / 2, b, 1.45, -d / 2 + 0.015, '#ffffff')
       if (wide > 0.9 || !tall.length) {
         h.box('paint', a, 1.45, -d / 2, b, 2.4, -d / 2 + 0.34, CHARCOAL)
-        for (const x of spread(doors, wide)) h.box('paint', a + wide / 2 + x - wide / doors / 2 + 0.004, 1.46, -d / 2 + 0.34, a + wide / 2 + x + wide / doors / 2 - 0.004, 2.39, -d / 2 + 0.355, '#8c8d8f')
+        for (const x of spread(doors, wide)) h.box('paint', a + wide / 2 + x - wide / doors / 2 + 0.004, 1.46, -d / 2 + 0.34, a + wide / 2 + x + wide / doors / 2 - 0.004, 2.39, -d / 2 + 0.355, s.front ?? '#8c8d8f')
         h.box('glow', a + 0.03, 1.435, -d / 2 + 0.05, b - 0.03, 1.45, -d / 2 + 0.08, '#ffffff')
       }
     }
@@ -414,12 +416,13 @@ export const FURNITURE = {
     k.soft('fabric', w * 0.12, 0.45, 0, 0.44, 0.03, d + 0.03, 0.012, s.accents[1])
   },
   armchair(k, h, w, d, o, s) {
+    const hex = o.plain ? s.sofa : s.accents[0]
     const size = Math.min(w, d, 0.82)
     legs(k, size, size, 0.16, 0.12, BRONZE)
-    k.soft('fabric', 0, 0.15, 0, size, 0.24, size, 0.09, s.accents[0])
-    k.soft('fabric', 0, 0.34, 0.06, size - 0.26, 0.14, size - 0.18, 0.06, s.accents[0])
-    k.soft('fabric', 0, 0.2, -size / 2 + 0.08, size, 0.58, 0.18, 0.08, s.accents[0], -0.12)
-    for (const x of [-size / 2 + 0.07, size / 2 - 0.07]) k.soft('fabric', x, 0.2, 0, 0.14, 0.38, size - 0.05, 0.065, s.accents[0])
+    k.soft('fabric', 0, 0.15, 0, size, 0.24, size, 0.09, hex)
+    k.soft('fabric', 0, 0.34, 0.06, size - 0.26, 0.14, size - 0.18, 0.06, hex)
+    k.soft('fabric', 0, 0.2, -size / 2 + 0.08, size, 0.58, 0.18, 0.08, hex, -0.12)
+    for (const x of [-size / 2 + 0.07, size / 2 - 0.07]) k.soft('fabric', x, 0.2, 0, 0.14, 0.38, size - 0.05, 0.065, hex)
     k.soft('fabric', 0, 0.46, -size / 2 + 0.25, 0.4, 0.32, 0.12, 0.05, CREAM, -0.3)
   },
 
@@ -455,7 +458,7 @@ export const FURNITURE = {
   },
 
   shelf(k, h, w, d, o, s) {
-    shelving(k, w, d, o.goods ? 1.95 : 2.05, s, o.goods ?? 'boxes')
+    shelving(k, w, d, o.goods ? 1.95 : 2.05, s, o.goods ?? (o.books ? 'books' : 'boxes'))
   },
   console(k, h, w, d, o, s) {
     k.box('walnut', -w / 2, 0.55, -d / 2, w / 2, 0.8, d / 2, WALNUT)
@@ -513,7 +516,20 @@ export const FURNITURE = {
     k.soft('fabric', 0, 0.36, d / 2 - 0.34, w - 0.04, 0.12, 0.72, 0.05, CREAM, -0.55)
     k.soft('fabric', 0, 0.52, d / 2 - 0.26, w * 0.7, 0.1, 0.26, 0.045, s.accents[0], -0.55)
   },
-  fire(k, h, w, d) {
+  fire(k, h, w, d, o, s) {
+    if (o.mantel) {
+      const back = -d / 2
+      for (const x of [-1, 1]) k.box('travertine', Math.min(x * 0.32, x * w / 2), 0, back, Math.max(x * 0.32, x * w / 2), 0.98, d / 2, '#e2b978')
+      k.box('travertine', -0.32, 0.74, back, 0.32, 0.98, d / 2, '#e2b978')
+      k.box('travertine', -w / 2 - 0.05, 0.98, back, w / 2 + 0.05, 1.05, d / 2 + 0.05, '#ecc78a')
+      k.box('paint', -0.32, 0, back, 0.32, 0.74, back + 0.02, BLACK)
+      for (const [i, x] of spread(5, 0.5).entries()) k.ball('glow', x, 0.16, 0, 0.08, 0.15 + (i % 3) * 0.05, 0.07, i % 2 ? '#ff9a3c' : '#ffc067', 6)
+      vase(k, -w * 0.36, 1.05, 0, s.accents[0], 0.8)
+      vase(k, w * 0.36, 1.05, 0, s.accents[0], 0.8)
+      h.box('metal', -0.4, 1.2, back + 0.005, 0.4, 2.35, back + 0.04, s.accents[1])
+      h.box('mirror', -0.35, 1.25, back + 0.04, 0.35, 2.3, back + 0.044, '#dfe5e8')
+      return
+    }
     k.box('nero', -w / 2, 0, -d / 2, w / 2, 0.42, d / 2, '#ffffff')
     k.box('metal', -w / 2 + 0.15, 0.42, -d / 5, w / 2 - 0.15, 0.43, d / 5, BLACK)
     for (const [i, x] of spread(Math.round(w / 0.13), w - 0.5).entries()) k.ball('glow', x, 0.5, 0, 0.09, 0.13 + (i % 3) * 0.05, 0.07, i % 2 ? '#ff9a3c' : '#ffc067', 6)

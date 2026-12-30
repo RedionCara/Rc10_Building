@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IMAGES } from '../../data/images'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { getFloor } from '../../data/floorsData'
-import { bandAnchor, frameFor } from '../selector/facade'
+import { bandAnchor, FRAMES, frameFor } from '../selector/facade'
 import FloorBands from '../selector/FloorBands'
 import { UnitCardSwap } from '../selector/UnitCard'
 import { EXIT, MORPH, REVEAL_DELAY, STAGGER } from './motion'
@@ -41,7 +41,8 @@ export default function HeroFacade({ view, leaving, selection, triggerRef, onExp
   const [zoomed, setZoomed] = useState(false)
   const expanded = view !== 'hero'
   const settled = expanded && !leaving
-  const turntable = useTurntable()
+  // Without a mouse the outlines are not seen in the default Hero.
+  const turntable = useTurntable(expanded || window.matchMedia('(hover: hover)').matches)
   const { canvasRef, view: seen, turning, turnTo, handlers } = turntable
   const [towerX, floorY] = bandAnchor(seen, shown.level)
 
@@ -54,7 +55,7 @@ export default function HeroFacade({ view, leaving, selection, triggerRef, onExp
   useEffect(() => {
     if (lastSelected.current === selected.id) return
     lastSelected.current = selected.id
-    turnTo(frameFor(seenRef.current, selected.side, getFloor(selected.level).units.length))
+    turnTo(frameFor([seenRef.current[0], Math.round(seenRef.current[1]) % FRAMES], selected.side, getFloor(selected.level).units.length))
   }, [selected, turnTo])
 
   const morph = {

@@ -2,6 +2,7 @@ import { animate, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCalm } from '../../hooks/useCalm'
 import { angleOf, climb, FRAMES, frameOf, HOME, HEIGHT, nearestRise, restingAngle, RISE_STEPS, WIDTH } from '../selector/facade'
+import { createBetween, prepare, readDistances } from './between'
 
 const DEGREES_PER_PIXEL = 0.32
 /** Movement before a press counts as turning instead of a click. */
@@ -21,17 +22,23 @@ const isLarge = () => window.matchMedia('(min-width: 64rem)').matches
 /** The climb: every 2nd picture is enough to start, the others fill in. */
 const CLIMB_ORDER = [...new Set([16, 8, 4, 2, 1].flatMap((step) => Array.from({ length: RISE_STEPS / step - 1 }, (_, i) => (i + 1) * step)))]
 const CLIMB_START = RISE_STEPS / 2 - 1
+/** Faster than this (degrees a second) the pictures themselves follow each other quickly enough. */
+const FAST = 150
+/** Milliseconds the building takes to follow the hand. It evens out the small steps of a mouse. */
+const FOLLOW = 45
 
 /**
  * Turns the building: by dragging, with the arrows, or to show a home. Between street
  * and above the camera flies, like a drone. Draws the pictures on `canvasRef`; `view`
  * is what is on screen, as [rise, frame], and `ring` where the camera is or is going.
+ * While it turns, `view` is only exact when something is `outlined` on the building.
  */
-export function useTurntable() {
+export function useTurntable(outlined) {
   const reduceMotion = useReducedMotion()
   const calm = useCalm()
   const canvasRef = useRef(null)
   const [frame, setFrame] = useState(HOME)
+  const [exact, setExact] = useState(HOME)
   const [ring, setRing] = useState('street')
   const [rise, setRise] = useState(0)
   const [waiting, setWaiting] = useState(false)
@@ -42,10 +49,16 @@ export function useTurntable() {
   if (machine.current === null) {
     machine.current = {
       angle: angleOf(HOME), frame: HOME, ring: 'street', pictures: new Map(), data: null, motion: null, drag: null, shown: '', wanted: 0,
+      // The angle that is drawn; while dragging it follows `angle`. `distances` belong to the pictures (see between.js).
+      drawn: angleOf(HOME), pace: 0, loop: 0, between: undefined, distances: new Map(), coming: new Set(),
       // The flight: part of the way (0 to 1), the ring it flies to, and what to do after landing.
       part: 0, target: 'street', flying: false, trip: 0, next: null,
     }
   }
+
+  useEffect(() => {
+    machine.current.outlined = outlined
+  }, [outlined])
 
   const loadList = useCallback(() => {
     const m = machine.current
@@ -81,7 +94,7 @@ export function useTurntable() {
     if (!canvas || m.shown === key) return
     m.shown = key
     m.fade?.stop()
-    if (canvas.width !== image.naturalWidth && !fade) {
+    if (canvas.width < image.naturalWidth && !fade) {
       canvas.width = image.naturalWidth
       canvas.height = image.naturalHeight
     }
@@ -132,18 +145,131 @@ export function useTurntable() {
     [load, paint],
   )
 
-  const goTo = useCallback(
+  /** Gets a picture ready to be moved: on the graphics card, together with its distances. */
+  const lift = useCallback((which, number) => {
+    const m = machine.current
+    const f = (number + FRAMES) % FRAMES
+    const small = m.pictures.get(`small/${which}/${f}`)
+    const far = m.distances.get(`${which}/${f % 1 ? 'half' : 'whole'}`)
+    const key = `${which}/${f}`
+    if (!m.between || !small?.ready || !far?.length || m.coming.has(key)) return
+    // The one that stands still now starts as sharp as it is.
+    const first = which === 'street' && f === HOME ? canvasRef.current?.previousElementSibling : null
+    const sharp = m.drag || m.motion ? null : (m.pictures.get(`sharp/${key}`)?.ready && m.pictures.get(`sharp/${key}`).image) || (first?.complete && first.naturalWidth && first)
+    if (m.between.has(key) && (!sharp || m.sharpest === key)) return
+    m.coming.add(key)
+    if (sharp) m.sharpest = key
+    else if (m.sharpest === key) m.sharpest = null
+    Promise.all([prepare(sharp || small.image), prepare(far[Math.floor(f)])])
+      .then(([picture, distance]) => {
+        m.between?.add(key, picture, distance)
+        picture.close()
+        distance.close()
+      })
+      .catch(() => {})
+      .finally(() => m.coming.delete(key))
+  }, [])
+
+  /** The pictures on both sides of an angle, if they are near enough to calculate what is between them. */
+  const around = useCallback((which, angle) => {
+    const m = machine.current
+    const at = angle / angleOf(1)
+    const known = (f) => m.pictures.get(`small/${which}/${(f + FRAMES) % FRAMES}`)?.ready
+    const base = Math.floor(at * 2 + 1e-6) / 2
+    const low = [base, base - 0.5].find(known)
+    const high = [base + 0.5, base + 1].find(known)
+    return low === undefined || high === undefined || high - low > 1 ? null : [low, high]
+  }, [])
+
+  /** Prepares the first moments of a turn while the building stands still. */
+  const warm = useCallback(async () => {
+    const m = machine.current
+    const which = m.ring
+    if (reduceMotion || m.flying || !canvasRef.current) return
+    if (m.between === undefined) m.between = createBetween(isLarge() ? WIDTH : 960)
+    if (!m.between) return
+    const { distances } = await loadList()
+    const get = async (kind) => {
+      const key = `${which}/${kind}`
+      if (m.distances.has(key)) return
+      m.distances.set(key, null)
+      await readDistances(distances(which, kind)).then((all) => m.distances.set(key, all), () => m.distances.delete(key))
+    }
+    await Promise.all([get('whole'), isLarge() && get('half')])
+    if (which !== m.ring || m.drag?.moved || m.motion) return
+    const here = Math.round(m.drawn / angleOf(1))
+    for (const offset of isLarge() ? [0, 0.5, -0.5, 1, -1] : [0, 1, -1]) lift(which, here + offset)
+  }, [lift, loadList, reduceMotion])
+
+  /** Shows the building from exactly this angle, or the nearest picture when that is not possible. */
+  const drawAt = useCallback(
     (angle) => {
       const m = machine.current
-      m.angle = angle
+      const now = performance.now()
+      const change = angle - m.drawn
+      m.pace = m.pace * 0.5 + (Math.abs(change) / Math.max(4, now - (m.drawnAt ?? 0))) * 1000 * 0.5
+      m.drawnAt = now
+      m.drawn = angle
       const next = frameOf(angle)
-      if (next === m.frame) return
+      const moved = next !== m.frame
       m.frame = next
-      setFrame(next)
-      show()
+      if (moved) setFrame(next)
+
+      if (m.between?.lost()) m.between = null
+      const canvas = canvasRef.current
+      const pair = m.between && canvas && m.pace < FAST ? around(m.ring, angle) : null
+      if (pair) {
+        const gap = pair[1] - pair[0]
+        for (const f of [...pair, ...[1, 2, 3].map((n) => (change < 0 ? pair[0] - n * gap : pair[1] + n * gap))]) {
+          load('small', m.ring, (f + FRAMES) % FRAMES)
+          lift(m.ring, f)
+        }
+        const [a, b] = pair.map((f) => ({ key: `${m.ring}/${(f + FRAMES) % FRAMES}`, angle: angleOf(f) }))
+        if (m.between.has(a.key) && m.between.has(b.key)) {
+          m.between.draw(m.ring, a, b, angle)
+          m.wanted++
+          m.fade?.stop()
+          if (canvas.width < m.between.canvas.width) {
+            canvas.width = m.between.canvas.width
+            canvas.height = m.between.canvas.height
+          }
+          canvas.getContext('2d').drawImage(m.between.canvas, 0, 0, canvas.width, canvas.height)
+          m.shown = `turn/${angle}`
+          setExact(m.outlined ? (((angle / angleOf(1)) % FRAMES) + FRAMES) % FRAMES : next)
+          return
+        }
+      }
+      else if (m.between && m.pace < FAST) for (const f of [Math.floor(next), Math.floor(next) + 1]) load('small', m.ring, f % FRAMES)
+      setExact(next)
+      if (moved || m.shown.startsWith('turn/')) show()
     },
-    [show],
+    [around, lift, load, show],
   )
+
+  const goTo = useCallback(
+    (angle) => {
+      machine.current.angle = angle
+      drawAt(angle)
+    },
+    [drawAt],
+  )
+
+  /** While dragging: the building follows the hand softly, once for every picture of the screen. */
+  const follow = useCallback(() => {
+    const m = machine.current
+    if (m.loop) return
+    let before = performance.now()
+    const tick = (now) => {
+      m.loop = 0
+      if (!m.drag?.moved) return
+      const gap = m.angle - m.drawn
+      const part = 1 - Math.exp(-Math.max(1, now - before) / FOLLOW)
+      before = now
+      if (gap) drawAt(Math.abs(gap) < 0.01 ? m.angle : m.drawn + gap * part)
+      m.loop = requestAnimationFrame(tick)
+    }
+    m.loop = requestAnimationFrame(tick)
+  }, [drawAt])
 
   // Loads the pictures of one ring, a few at a time.
   const fetchRing = useCallback(
@@ -152,6 +278,10 @@ export function useTurntable() {
       m.fetched ??= new Set()
       if (m.fetched.has(which)) return
       m.fetched.add(which)
+      // The ones beside the picture that is there now come before all others: a slow turn begins with them.
+      const beside = (isLarge() ? [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2] : [0, 1, -1, 2, -2]).map((offset) => (Math.round(m.frame) + offset + FRAMES) % FRAMES)
+      await Promise.all(beside.map((number) => load('small', which, number)))
+      warm()
       const queue = isLarge() ? [...ORDER, ...BETWEEN] : [...ORDER]
       const first = queue.length - FIRST
       const work = async () => {
@@ -162,8 +292,9 @@ export function useTurntable() {
         }
       }
       await Promise.all(Array.from({ length: 6 }, work))
+      warm()
     },
-    [load],
+    [load, warm],
   )
   const wake = useCallback(() => fetchRing(machine.current.ring), [fetchRing])
 
@@ -187,12 +318,13 @@ export function useTurntable() {
       // Sharp pictures are large, so only the last few stay in memory.
       const kept = [...m.pictures.keys()].filter((key) => key.startsWith('sharp/'))
       kept.slice(0, -4).forEach((key) => m.pictures.delete(key))
+      if (!stale) warm()
     }, 120)
     return () => {
       stale = true
       clearTimeout(timer)
     }
-  }, [turning, turned, frame, ring, load, paint, reduceMotion])
+  }, [turning, turned, frame, ring, load, paint, reduceMotion, warm])
 
   const halt = useCallback(() => {
     machine.current.motion?.stop()
@@ -201,8 +333,13 @@ export function useTurntable() {
 
   useEffect(
     () => () => {
+      const m = machine.current
       halt()
-      machine.current.fade?.stop()
+      m.fade?.stop()
+      cancelAnimationFrame(m.loop)
+      m.loop = 0
+      m.between?.close()
+      m.between = undefined
     },
     [halt],
   )
@@ -220,7 +357,7 @@ export function useTurntable() {
         return
       }
       setTurning(true)
-      m.motion = animate(m.angle, target, {
+      m.motion = animate(m.drawn, target, {
         duration: 0.9,
         ease: EASE,
         ...options,
@@ -325,17 +462,20 @@ export function useTurntable() {
     m.ring = m.target
     m.part = m.target === 'above' ? 1 : 0
     m.angle = restingAngle(m.angle)
+    m.drawn = m.angle
     m.frame = frameOf(m.angle)
     setFrame(m.frame)
+    setExact(m.frame)
     setRise(m.part)
     setWaiting(false)
     setTurning(false)
     show()
     wake()
+    warm()
     const { next } = m
     m.next = null
     next?.()
-  }, [show, wake])
+  }, [show, wake, warm])
 
   /** Flies between street and above. Pressing the other button on the way turns it round. */
   const changeRing = useCallback(
@@ -356,13 +496,13 @@ export function useTurntable() {
       const onTheGround = m.part === 0 || m.part === 1
       if (onTheGround) {
         // To the nearest side with a climb, which is never far.
-        const angle = nearestRise(m.angle)
+        const angle = nearestRise(m.drawn)
         const late = setTimeout(() => m.trip === trip && setWaiting(true), 450)
         const enough = Promise.race([fetchRise(frameOf(angle)), new Promise((resolve) => setTimeout(resolve, PATIENCE))])
-        const distance = Math.abs(angle - m.angle)
+        const distance = Math.abs(angle - m.drawn)
         if (distance > 0.01)
           await new Promise((resolve) => {
-            m.motion = animate(m.angle, angle, { duration: 0.2 + distance / 40, ease: 'easeInOut', onUpdate: goTo, onComplete: resolve })
+            m.motion = animate(m.drawn, angle, { duration: 0.2 + distance / 40, ease: 'easeInOut', onUpdate: goTo, onComplete: resolve })
           })
         await enough
         clearTimeout(late)
@@ -428,6 +568,7 @@ export function useTurntable() {
       onPointerDown(event) {
         if (m.flying || event.button !== 0 || !event.isPrimary || event.target.closest('[data-no-turn]')) return
         wake()
+        warm()
         m.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, speed: 0, time: performance.now(), moved: false }
       },
       onPointerMove(event) {
@@ -447,7 +588,8 @@ export function useTurntable() {
         drag.speed = drag.speed * 0.6 + (degrees / Math.max(1, now - drag.time)) * 0.4
         drag.time = now
         drag.x = event.clientX
-        goTo(m.angle + degrees)
+        m.angle += degrees
+        follow()
       },
       onPointerUp: release,
       onPointerCancel: release,
@@ -458,8 +600,8 @@ export function useTurntable() {
         event.stopPropagation()
       },
     }
-  }, [glide, goTo, halt, reduceMotion, wake])
+  }, [follow, glide, halt, reduceMotion, wake, warm])
 
-  const view = useMemo(() => [rise, frame], [rise, frame])
+  const view = useMemo(() => [rise, exact], [rise, exact])
   return { canvasRef, view, ring, waiting, turning, turned, handlers, turnTo, step, changeRing, wake }
 }

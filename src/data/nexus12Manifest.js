@@ -56,9 +56,9 @@ export const SPACES = [
   home('5C', '3+1', screenshot('5thFloor/Ap3+1/Screenshot 2026-12-25 223429.png', 145.78, 5, 'C')),
   home('6C', '3+1', screenshot('6thFloor/Ap3+1/Screenshot 2026-12-25 223502.png', 143.71, 7, 'C')),
   home('7C', '3+1', screenshot('7thFloor/Ap3+1/Screenshot 2026-12-25 223531.png', 122.83, 8, 'C')),
-  // The same drawings as floors 6 and 7.
+  // Floor 8 has the same drawing as floor 6; floor 9 has the walls of floor 7 and its own rooms.
   home('8C', '3+1', screenshot('8thfloor/Ap3+1/Screenshot 2026-12-25 223613.png', 143.71, 9, 'C', { sameAs: '6C' }), '6C'),
-  home('9C', '3+1', screenshot('9thfloor/Ap3+1/Screenshot 2026-12-25 223714.png', 122.83, 8, 'C', { sameAs: '7C' }), '7C'),
+  home('9C', '3+1', screenshot('9thfloor/Ap3+1/2d.png', 122.83, 8, 'C')),
 
   // Floor 10: one penthouse. `inside` and `terrace` are printed on the plan.
   // The folder also holds a second one (Penthouse/penthouse_luksoz_2_4+1.png, 513 m²). Together they are

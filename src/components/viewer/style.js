@@ -46,6 +46,36 @@ const UNITS = {
       bedroom2: { head: '#3e6594', cover: '#a9b3c0', accents: ['#28344c', '#3a5e8c', CREAM], rug: '#3c5a7c' },
     },
   },
+  '3C': {
+    sofa: '#55585d', rug: '#d9d2c4', accents: ['#c8963c', '#b5573a', CREAM], floor: 'greyTile', bedFloor: 'oakFloor', hallFloor: 'oakFloor',
+    beds: {
+      bedroom1: { head: '#b3a797', cover: '#eee7da', accents: ['#8a7c6c', '#b5573a', CREAM], rug: '#d8d0c2' },
+      bedroom2: { head: '#a99c8a', cover: '#b5573a', accents: ['#2b374d', '#4f6b4f', CREAM], rug: '#9aa58f' },
+      bedroom3: { head: '#cfc5b4', cover: '#efe8da', accents: ['#3f5a48', '#b5573a', CREAM], rug: '#a8834f' },
+    },
+  },
+  '4B': {
+    sofa: '#c2b8ab', rug: '#cbbfab', accents: ['#a08f7b', '#bea594', CREAM], floor: 'oakFloor', floorTint: '#f0d9b4', bedFloor: 'oakFloor', hallFloor: 'greyTile',
+    beds: {
+      bedroom1: { head: '#b9a994', cover: '#efe6d8', accents: ['#a05c3b', '#a08f7b', CREAM], rug: '#cec3b4' },
+      bedroom2: { head: '#b9a994', cover: '#efe6d8', accents: ['#9b8973', '#a08f7b', CREAM], rug: '#cec3b4' },
+    },
+  },
+  '4C': {
+    sofa: '#cbbba6', rug: '#cbb99f', accents: ['#94603f', '#8f7a68', CREAM], floor: 'oakFloor', floorTint: '#e6bd8c', bedFloor: 'oakFloor',
+    beds: {
+      bedroom1: { head: '#b9a792', cover: '#efe6d8', accents: ['#8f7a68', '#a69888', CREAM], rug: '#cdbfa9' },
+      bedroom2: { head: '#b9a792', cover: '#efe6d8', accents: ['#94603f', '#8f7a68', CREAM], rug: '#c9b89f' },
+      bedroom3: { head: '#b9a792', cover: '#efe6d8', accents: ['#8f7a68', '#a69888', CREAM], rug: '#cdbfa9' },
+    },
+  },
+  '9C': {
+    sofa: '#1f3563', rug: '#33395a', accents: ['#681924', '#c9a45c', CREAM], chair: '#1f3563', front: '#1f4437', stone: 'nero', floor: 'smokedFloor', bedFloor: 'smokedFloor', wetFloor: 'nero', wetTint: '#9fb8ac',
+    beds: {
+      bedroom1: { head: '#681924', cover: '#74202b', accents: ['#c9a45c', '#681924', CREAM], rug: '#7a2f35' },
+      bedroom2: { head: '#1f3563', cover: '#263f73', accents: ['#681924', '#c9a45c', CREAM], rug: '#33395a' },
+    },
+  },
 }
 
 export const styleOf = (space) => ({ rug: '#a9a59e', stone: 'marble', ...(UNITS[space.id] ?? HOMES[space.type] ?? WORK[space.id] ?? WORK[space.category]) })
@@ -60,7 +90,7 @@ export const isBedroom = (room) => /^(bedroom|master$)/.test(room)
 /** Floor of a room: [material, tint]. */
 export function floorOf(room, space, style) {
   if (isOutside(room)) return ['travertine', '#ffffff']
-  if (isWet(room)) return [space.category === 'penthouse' ? 'marble' : 'greyTile', '#ffffff']
+  if (isWet(room)) return style.wetFloor ? [style.wetFloor, style.wetTint] : [space.category === 'penthouse' ? 'marble' : 'greyTile', '#ffffff']
   if (space.category === 'residence' || space.category === 'penthouse') {
     if (room === 'storage') return ['greyTile', '#ffffff']
     if (isBedroom(room) || room === 'dressing' || room === 'study') return [style.bedFloor ?? style.floor, '#ffffff']

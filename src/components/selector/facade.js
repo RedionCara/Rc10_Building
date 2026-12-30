@@ -22,7 +22,7 @@ export const climb = (part) => part * part * (3 - 2 * part)
 
 const A = 13.5
 const B = 12
-const CAMERAS = {
+export const RING_CAMERAS = {
   street: { distance: 112, height: 11, pitch: 0, tan: 0.272, middle: 0.1 },
   above: { distance: 107, height: 62, pitch: (-16.6 * Math.PI) / 180, tan: 0.352, middle: 0 },
 }
@@ -52,7 +52,7 @@ export const restingAngle = (angle) => angleOf(Math.round((angle * FRAMES) / 360
 
 /** The camera at a height between the street (0) and above (1). */
 const cameraAt = (rise) =>
-  Object.fromEntries(Object.entries(CAMERAS.street).map(([key, value]) => [key, value + (CAMERAS.above[key] - value) * rise]))
+  Object.fromEntries(Object.entries(RING_CAMERAS.street).map(([key, value]) => [key, value + (RING_CAMERAS.above[key] - value) * rise]))
 
 /** Turns a point of the model into a point of the picture. A view is [rise, frame]. */
 function lens(rise, frame) {

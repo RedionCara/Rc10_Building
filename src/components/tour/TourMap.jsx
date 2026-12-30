@@ -6,10 +6,11 @@ import { tourMap } from '../../data/tours'
  */
 export default function TourMap({ tour, here, nameOf, onGo, viewer, label, goTo }) {
   const [x0, z0, x1, z1] = tour.map
+  const shape = (x1 - x0) / (z1 - z0) // a tall home gets a narrower map, so that it stays clear of the arrows below it
   const place = ([x, , z]) => ({ left: `${((x - x0) / (x1 - x0)) * 100}%`, top: `${((z - z0) / (z1 - z0)) * 100}%` })
 
   return (
-    <div role="group" aria-label={label} className="relative w-full overflow-hidden rounded-xl bg-cream shadow-xl shadow-black/40" style={{ aspectRatio: (x1 - x0) / (z1 - z0) }}>
+    <div role="group" aria-label={label} className="relative ml-auto w-full overflow-hidden rounded-xl bg-cream shadow-xl shadow-black/40" style={{ aspectRatio: shape, maxWidth: `${46 * shape}dvh` }}>
       <img src={tourMap(tour.folder)} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" />
       <span ref={viewer} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-0 w-0">
         <svg viewBox="-40 -40 80 80" className="absolute -left-8 -top-8 h-16 w-16 overflow-visible">
