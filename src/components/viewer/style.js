@@ -69,6 +69,25 @@ const UNITS = {
       bedroom3: { head: '#b9a792', cover: '#efe6d8', accents: ['#8f7a68', '#a69888', CREAM], rug: '#cdbfa9' },
     },
   },
+  '5A': {
+    plants: false, sofa: '#cdbda6', rug: '#ddd0bd', accents: ['#a08a72', '#c9a45c', CREAM], chair: '#e6dccd', front: '#8a5f42', floor: 'oakFloor', floorTint: '#e0b48a', bedFloor: 'oakFloor', hallFloor: 'marble', wetFloor: 'marble', wetTint: '#ffffff',
+    bed: { head: '#a89a88', cover: '#efe6d8', accents: ['#a08a72', '#c9b28f', CREAM], rug: '#cfc3b2' },
+  },
+  '5B': {
+    plants: false, sofa: '#cfc5b5', rug: '#ddd5c7', accents: ['#6f8258', '#c9a679', CREAM], chair: '#f1eee8', front: '#ece6dc', floor: 'oakFloor', floorTint: '#f6e2bd', bedFloor: 'oakFloor',
+    beds: {
+      bedroom1: { head: '#c9a679', cover: '#e6dac7', accents: ['#a3ae8d', '#6f8258', CREAM], rug: '#ddd0bb' },
+      bedroom2: { head: '#c9a679', cover: '#c9b79e', accents: ['#c9b79e', '#a08f7b', CREAM], rug: '#ddd5c7' },
+    },
+  },
+  '5C': {
+    plants: false, sofa: '#2b4570', rug: '#3f5f94', accents: ['#b88246', '#2b4570', CREAM], chair: '#2b4570', front: '#263e64', floor: 'oakFloor', floorTint: '#ecc794', bedFloor: 'oakFloor', wetFloor: 'marble', wetTint: '#ffffff',
+    beds: {
+      bedroom1: { head: '#2b4570', cover: '#f1ebe0', accents: ['#2b4570', '#2f4c7a', CREAM], rug: '#3f5f94' },
+      bedroom2: { head: '#2b4570', cover: '#e4e2de', accents: ['#2b4570', '#2f4c7a', CREAM], rug: '#ddd5c7' },
+      bedroom3: { head: '#2b4570', cover: '#34507c', accents: ['#b98d5e', '#2f4c7a', CREAM], rug: '#ddd5c7' },
+    },
+  },
   '9C': {
     sofa: '#1f3563', rug: '#33395a', accents: ['#681924', '#c9a45c', CREAM], chair: '#1f3563', front: '#1f4437', stone: 'nero', floor: 'smokedFloor', bedFloor: 'smokedFloor', wetFloor: 'nero', wetTint: '#9fb8ac',
     beds: {

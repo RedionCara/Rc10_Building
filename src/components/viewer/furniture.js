@@ -272,7 +272,7 @@ export const FURNITURE = {
       spread(doors, wide).forEach((x) => k.box(front[0], a + wide / 2 + x - wide / doors / 2 + 0.004, 0.09, d / 2 - 0.02, a + wide / 2 + x + wide / doors / 2 - 0.004, 0.84, d / 2, front[1]))
       k.box(s.stone, a, 0.88, -d / 2, b, 0.92, d / 2 + 0.012, '#ffffff')
       k.box(s.stone, a, 0.92, -d / 2, b, 1.45, -d / 2 + 0.015, '#ffffff')
-      if (wide > 0.9 || !tall.length) {
+      if (!o.bare && (wide > 0.9 || !tall.length)) {
         h.box('paint', a, 1.45, -d / 2, b, 2.4, -d / 2 + 0.34, CHARCOAL)
         for (const x of spread(doors, wide)) h.box('paint', a + wide / 2 + x - wide / doors / 2 + 0.004, 1.46, -d / 2 + 0.34, a + wide / 2 + x + wide / doors / 2 - 0.004, 2.39, -d / 2 + 0.355, s.front ?? '#8c8d8f')
         h.box('glow', a + 0.03, 1.435, -d / 2 + 0.05, b - 0.03, 1.45, -d / 2 + 0.08, '#ffffff')

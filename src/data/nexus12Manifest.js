@@ -37,7 +37,7 @@ export const SPACES = [
   // Floors 3 to 9: one 1+1, one 2+1 and one 3+1 on each.
   home('3A', '1+1', drawing('3rdFloor/Ap1+1/2d.png', 63.3)),
   home('4A', '1+1', drawing('4thfloor/Ap1+1/apartament_1+1_65.6m2.png', 65.6)),
-  home('5A', '1+1', drawing('5thFloor/Ap1+1/apartament_1+1_balancuar.png', 68.3)),
+  home('5A', '1+1', drawing('5thFloor/Ap1+1/2d.png', 68.3)),
   home('6A', '1+1', drawing('6thFloor/Ap1+1/apartament_1+1_standard.png', 70.5)),
   home('7A', '1+1', drawing('7thFloor/Ap1+1/apartament_1+1_komod.png', 72.1)),
   home('8A', '1+1', drawing('8thfloor/Ap1+1/apartament_1+1_me_depo.png', 79)),
@@ -45,7 +45,7 @@ export const SPACES = [
 
   home('3B', '2+1', screenshot('3rdFloor/Ap2+1/2d.png', 114.04, 1, 'A')),
   home('4B', '2+1', screenshot('4thfloor/Ap2+1/Screenshot 2026-12-25 220818.png', 122.83, 1, 'A')),
-  home('5B', '2+1', screenshot('5thFloor/Ap2+1/Screenshot 2026-12-25 220929.png', 115.19, 2, 'A')),
+  home('5B', '2+1', screenshot('5thFloor/Ap2+1/2d.png', 115.19, 2, 'A')),
   home('6B', '2+1', screenshot('6thFloor/Ap2+1/Screenshot 2026-12-25 221016.png', 112.63, 2, 'A')),
   home('7B', '2+1', screenshot('7thFloor/Ap2+1/Screenshot 2026-12-25 221052.png', 108.7, 2, 'A')),
   home('8B', '2+1', screenshot('8thfloor/Ap2+1/Screenshot 2026-12-25 221130.png', 113.15, 5, 'A')),

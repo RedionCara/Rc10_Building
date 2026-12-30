@@ -252,11 +252,11 @@ export function buildModel(plan, space, materials) {
   })
   k.place(0, 0)
 
-  // Greenery in free corners, and something to sit on outside.
+  // Greenery in free corners (not where the plan names its own plants), and something to sit on outside.
   const free = (x, z, by) =>
     !furniture.some((f) => x > f.rect[0] - by && x < f.rect[2] + by && z > f.rect[1] - by && z < f.rect[3] + by) &&
     !openings.some(({ rect: r }) => x > r[0] - 0.75 && x < r[2] + 0.75 && z > r[1] - 0.75 && z < r[3] + 0.75)
-  for (const room of rooms) {
+  if (style.plants !== false) for (const room of rooms) {
     if (!/^(living|salon|reception|openSpace|lounge|salesHall|cafeHall|diningHall|coworkHall|cardio|master$|study|entry)/.test(room.id)) continue
     let placed = 0
     for (const r of room.rects) for (const [x, z] of [[r[2] - 0.32, r[3] - 0.32], [r[0] + 0.32, r[3] - 0.32], [r[2] - 0.32, r[1] + 0.32], [r[0] + 0.32, r[1] + 0.32]]) {

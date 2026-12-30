@@ -196,6 +196,87 @@ const TOURS = {
       { from: 'day1', to: 'balcony1', way: [[2.9, 2, 2.75], [1.43, 1.62, 2.7]] },
     ],
   },
+  // The 68.3 m² home on the fifth floor, in the numbers of data/plans/5A.json.
+  '5A': {
+    folder: '5a',
+    rim: 16,
+    fov: 70,
+    own: true,
+    map: [-0.15, -0.15, 12.55, 6.55],
+    points: [
+      { id: 'hall1', room: 'hall', space: 'hall', at: [4.42, 2.15, 0.98], yaw: 84, tallYaw: 90, level: -18 },
+      { id: 'day1', room: 'day', space: 'day', at: [8.15, 2.4, 2.35], yaw: 180, level: -20 },
+      { id: 'bedroom1', room: 'bedroom', space: 'bedroom', at: [2.62, 2.38, 2.6], yaw: 185, level: -22 },
+      { id: 'bathroom1', room: 'bathroom', space: 'bathroom', at: [4.52, 2.25, 2.44], yaw: 160, level: -26 },
+      { id: 'storage1', room: 'storage', space: 'storage', at: [4.94, 1.86, 4.19], yaw: 168, tallYaw: 172, level: -20 },
+      { id: 'balcony1', room: 'balcony', space: 'balcony', at: [8.05, 1.5, 5.75], yaw: 12 },
+    ],
+    // Through the doors, and past the lamp over the table.
+    doors: [
+      { from: 'hall1', to: 'day1', way: [[5.3, 1.85, 0.95], [6.4, 2, 1.4]] },
+      { from: 'hall1', to: 'bedroom1', way: [[3.5, 1.65, 0.75], [2.85, 1.85, 1.3]] },
+      { from: 'hall1', to: 'bathroom1', way: [[4.36, 1.65, 1.5], [4.32, 1.7, 1.95]] },
+      { from: 'day1', to: 'storage1', way: [[6.1, 1.95, 4.15], [5.4, 1.85, 4.25]] },
+      { from: 'day1', to: 'balcony1', way: [[8.5, 1.75, 4.2], [8.45, 1.55, 5.1]] },
+    ],
+  },
+  // The 115.2 m² home on the fifth floor, in the numbers of data/plans/5B.json.
+  '5B': {
+    folder: '5b',
+    rim: 16,
+    fov: 70,
+    own: true,
+    map: [-0.15, -0.15, 8.36, 12.01],
+    points: [
+      { id: 'hall1', room: 'hall', space: 'hall', at: [3.02, 2.2, 5.72], yaw: 195, level: -16 },
+      { id: 'day1', room: 'day', space: 'day', at: [3.55, 2.4, 9.25], yaw: -20, level: -20 },
+      { id: 'bedroom1', room: 'bedroom', space: 'bedroom', at: [5.75, 2.4, 2.15], yaw: 65, level: -24 },
+      { id: 'bathroom1', room: 'bathroom', space: 'bathroom', at: [2.05, 2.25, 1.18], yaw: 180, level: -24 },
+      { id: 'bedroom2', room: 'bedroom2', space: 'bedroom2', at: [5.35, 2.38, 5.88], yaw: 150, level: -22 },
+      { id: 'bathroom2', room: 'bathroom2', space: 'bathroom2', at: [1.32, 2.25, 3.72], yaw: 212, tallYaw: 215, level: -30 },
+      { id: 'balcony1', room: 'balcony', space: 'balcony', at: [7.5, 1.55, 10.2], yaw: -70 },
+    ],
+    // Through the doors. The bathroom with the shower belongs to the first bedroom.
+    doors: [
+      { from: 'hall1', to: 'day1', way: [[3.17, 2, 6.9], [3.25, 2.1, 8.1]] },
+      { from: 'hall1', to: 'bedroom1', way: [[3.13, 1.7, 4.55], [3.13, 1.65, 3.9], [3.6, 1.95, 3.2]] },
+      { from: 'hall1', to: 'bedroom2', way: [[3.3, 1.7, 5.85], [3.86, 1.65, 5.88], [4.5, 1.9, 5.88]] },
+      { from: 'hall1', to: 'bathroom2', way: [[1.9, 1.85, 5.75], [1.36, 1.7, 5.4], [1.36, 1.65, 4.9]] },
+      { from: 'bedroom1', to: 'bathroom1', way: [[3.6, 1.95, 2.9], [3.1, 1.65, 2.3], [3.05, 1.75, 1.6]] },
+      { from: 'day1', to: 'balcony1', way: [[6.2, 1.75, 9], [7.2, 1.6, 9]] },
+    ],
+  },
+  // The 145.8 m² home on the fifth floor, in the numbers of data/plans/5C.json.
+  '5C': {
+    folder: '5c',
+    rim: 16,
+    fov: 70,
+    own: true,
+    map: [-0.15, -0.15, 10.48, 13.81],
+    points: [
+      { id: 'entry1', room: 'entry', space: 'entry', at: [8.95, 2.15, 12.36], yaw: 178, level: -16 },
+      { id: 'day1', room: 'day', space: 'day', at: [4.75, 2.42, 10.75], yaw: 130, level: -20 },
+      { id: 'hall1', room: 'hall', space: 'hall', at: [4.22, 2.15, 7.6], yaw: 90, level: -14 },
+      { id: 'bedroom1', room: 'bedroom', space: 'bedroom', at: [6.3, 2.4, 4.35], yaw: 0, level: -22 },
+      { id: 'bathroom1', room: 'bathroom', space: 'bathroom', at: [6.4, 2.25, 7.32], yaw: 62, tallYaw: 22, level: -32 },
+      { id: 'bedroom2', room: 'bedroom2', space: 'bedroom2', at: [2.6, 2.4, 4.75], yaw: 180, level: -22 },
+      { id: 'bedroom3', room: 'bedroom3', space: 'bedroom3', at: [2.1, 2.4, 8.4], yaw: 200, tallYaw: 184, level: -24 },
+      { id: 'bathroom2', room: 'bathroom2', space: 'bathroom2', at: [9.02, 2.25, 9.35], yaw: -60, level: -26 },
+      { id: 'veranda1', room: 'balcony', space: 'balcony', at: [4.75, 1.6, 1.15], yaw: 165 },
+    ],
+    // Through the doors. The main bedroom has its own bathroom, and both big bedrooms open to the veranda.
+    doors: [
+      { from: 'entry1', to: 'day1', way: [[7.9, 2.05, 12.25], [6.9, 2.05, 11.2]] },
+      { from: 'entry1', to: 'bathroom2', way: [[8.94, 1.65, 11.75], [9, 1.8, 11]] },
+      { from: 'day1', to: 'hall1', way: [[4.25, 2.05, 9.4]] },
+      { from: 'hall1', to: 'bedroom1', way: [[4.3, 1.8, 6.2], [4.95, 1.65, 6.08], [5.6, 1.95, 5.6]] },
+      { from: 'hall1', to: 'bedroom2', way: [[4.15, 1.8, 6.3], [3.55, 1.65, 6.19], [3, 1.95, 5.6]] },
+      { from: 'hall1', to: 'bedroom3', way: [[4.15, 1.8, 8.7], [3.55, 1.65, 8.81], [2.8, 1.95, 8.6]] },
+      { from: 'bedroom1', to: 'bathroom1', way: [[5.6, 1.95, 5.6], [5.46, 1.65, 6.5], [5.55, 1.8, 7.1]] },
+      { from: 'bedroom1', to: 'veranda1', way: [[6.9, 1.75, 3], [6.9, 1.65, 2.2]] },
+      { from: 'bedroom2', to: 'veranda1', way: [[2.46, 1.75, 3.2], [2.46, 1.65, 2.2]] },
+    ],
+  },
   // The 122.8 m² home on the ninth floor, with an office in the third bedroom, in the numbers of data/plans/9C.json.
   '9C': {
     folder: '9c',
