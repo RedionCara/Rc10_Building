@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { MoveHorizontal } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { entranceOf } from '../../data/entrances'
 import { IMAGES } from '../../data/images'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { getFloor } from '../../data/floorsData'
@@ -8,6 +9,7 @@ import { bandAnchor, FRAMES, frameFor } from '../selector/facade'
 import FloorBands from '../selector/FloorBands'
 import { UnitCardSwap } from '../selector/UnitCard'
 import { EXIT, MORPH, REVEAL_DELAY, STAGGER } from './motion'
+import ShopArrival from './ShopArrival'
 import TurnControls from './TurnControls'
 import { useTurntable } from './useTurntable'
 
@@ -43,8 +45,33 @@ export default function HeroFacade({ view, leaving, selection, triggerRef, onExp
   const settled = expanded && !leaving
   // Without a mouse the outlines are not seen in the default Hero.
   const turntable = useTurntable(expanded || window.matchMedia('(hover: hover)').matches)
-  const { canvasRef, view: seen, turning, turnTo, handlers } = turntable
+  const { canvasRef, view: seen, ring, turning, turnTo, changeRing, handlers } = turntable
   const [towerX, floorY] = bandAnchor(seen, shown.level)
+
+  // Choosing a shop takes the camera to its door. `shop` is the one it is at, or is flying to;
+  // it only changes once the camera is back at the building.
+  const [shop, setShop] = useState(null)
+  const [away, setAway] = useState(false)
+  const [turnedDown, setTurnedDown] = useState(null)
+  const wanted = settled && view === 'floors' && turnedDown !== selected.id && entranceOf(selected.id) ? selected.id : null
+  if (wanted !== shop && !away) setShop(wanted)
+  if (turnedDown && turnedDown !== selected.id) setTurnedDown(null)
+  const start = entranceOf(shop)?.frame
+  const atStart = !turning && ring === 'street' && seen[0] === 0 && seen[1] === start
+  useEffect(() => {
+    if (!shop || away) return
+    if (ring !== 'street') changeRing('street')
+    turnTo(start)
+  }, [shop, away, ring, start, changeRing, turnTo])
+  const stayAtBuilding = useCallback(() => setTurnedDown(shop), [shop])
+  // On the way and at the door the mouse is over a shop, not over a floor.
+  const leaveBuilding = useCallback(
+    (gone) => {
+      setAway(gone)
+      if (gone) setHoveredLevel(null)
+    },
+    [setHoveredLevel],
+  )
 
   // A home on a side that cannot be seen: the building turns to show it.
   const lastSelected = useRef(selected.id)
@@ -53,10 +80,11 @@ export default function HeroFacade({ view, leaving, selection, triggerRef, onExp
     seenRef.current = seen
   }, [seen])
   useEffect(() => {
-    if (lastSelected.current === selected.id) return
+    if (away || lastSelected.current === selected.id) return
     lastSelected.current = selected.id
+    if (entranceOf(selected.id)) return
     turnTo(frameFor([seenRef.current[0], Math.round(seenRef.current[1]) % FRAMES], selected.side, getFloor(selected.level).units.length))
-  }, [selected, turnTo])
+  }, [selected, turnTo, away])
 
   const morph = {
     layout: true,
@@ -141,9 +169,11 @@ export default function HeroFacade({ view, leaving, selection, triggerRef, onExp
         </p>
       )}
 
+      {shop && <ShopArrival key={shop} id={shop} open={wanted === shop} atStart={atStart} photo={canvasRef} onAway={leaveBuilding} onBack={stayAtBuilding} />}
+
       {/* Large screens only: below them the card is under the building, never over it. */}
       <AnimatePresence initial={false}>
-        {settled && (
+        {settled && !away && (
           <motion.div
             key="card"
             className="facade-card max-lg:hidden"
@@ -151,10 +181,10 @@ export default function HeroFacade({ view, leaving, selection, triggerRef, onExp
             animate={{ opacity: 1, x: 0, transition: { duration: 0.45, delay: REVEAL_DELAY + STAGGER } }}
             exit={{ opacity: 0, x: -12, transition: EXIT }}
           >
-            <UnitCardSwap unit={shown} onViewPlan={onViewPlan} />
+            <UnitCardSwap unit={shown} onViewPlan={onViewPlan} onSeeEntrance={turnedDown && turnedDown === shown.id ? () => setTurnedDown(null) : undefined} />
           </motion.div>
         )}
-        {settled && (
+        {settled && !away && (
           <motion.span
             key="connector"
             aria-hidden="true"

@@ -27,9 +27,9 @@ const FAST = 150
 /** Milliseconds the building takes to follow the hand. It evens out the small steps of a mouse. */
 const FOLLOW = 45
 
-/** While somebody walks through a home, its pictures come first and the building waits. */
+/** While somebody walks through a home or flies to a shop, those pictures come first and the building waits. */
 const walkClosed = async () => {
-  while (document.querySelector('dialog[open]')) await new Promise((resolve) => setTimeout(resolve, 400))
+  while (document.querySelector('dialog[open], [data-loads-first]')) await new Promise((resolve) => setTimeout(resolve, 400))
 }
 
 /**

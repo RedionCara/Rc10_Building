@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { formatArea, formatPrice } from '../../data/format'
 import { useLanguage } from '../../i18n/LanguageContext'
 import Button from '../ui/Button'
+import { spaceTitle } from '../viewer/spaceTitle'
 
 export function Status({ status }) {
   const { t } = useLanguage()
@@ -15,7 +16,7 @@ export function Status({ status }) {
 }
 
 /** The card with a quick crossfade whenever the unit changes. */
-export function UnitCardSwap({ unit, onViewPlan }) {
+export function UnitCardSwap({ unit, onViewPlan, onSeeEntrance }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div
@@ -25,29 +26,29 @@ export function UnitCardSwap({ unit, onViewPlan }) {
         exit={{ opacity: 0, transition: { duration: 0.1 } }}
         transition={{ duration: 0.25 }}
       >
-        <UnitCard unit={unit} onViewPlan={onViewPlan} />
+        <UnitCard unit={unit} onViewPlan={onViewPlan} onSeeEntrance={onSeeEntrance} />
       </motion.div>
     </AnimatePresence>
   )
 }
 
 /** White info card for a floor's unit, shown next to the building. */
-export default function UnitCard({ unit, onViewPlan }) {
+export default function UnitCard({ unit, onViewPlan, onSeeEntrance }) {
   const { t, language } = useLanguage()
   const rows = [
     ['area', formatArea(unit.area, language)],
     ...(unit.side ? [['side', `${t(`selector.sides.${unit.side}`)}*`]] : []),
-    ['price', formatPrice(unit.price, language)],
-    ['status', <Status key="status" status={unit.status} />],
+    ['price', unit.price ? formatPrice(unit.price, language) : t('selector.onRequest')],
+    ...(unit.status ? [['status', <Status key="status" status={unit.status} />]] : []),
   ]
 
   return (
     <div className="rounded-xl bg-white p-4 text-navy shadow-2xl shadow-navy/40">
       <p className="font-display text-2xl font-semibold leading-none">
-        {t('selector.floor')} {unit.level}
+        {unit.level === 0 ? t('selector.ground') : `${t('selector.floor')} ${unit.level}`}
       </p>
       <p className="mt-1.5 text-xs font-medium text-terracotta-ink">
-        {unit.id} · {t('selector.unitTypes')[unit.type]}
+        {unit.id} · {spaceTitle(t, unit)}
       </p>
       <dl className="mt-3 space-y-1.5 border-t border-navy/10 pt-3 text-xs">
         {rows.map(([key, value]) => (
@@ -61,6 +62,11 @@ export default function UnitCard({ unit, onViewPlan }) {
       <Button pill onClick={onViewPlan} className="mt-4 w-full !px-2 !text-[0.6875rem]">
         {t('selector.viewPlan')}
       </Button>
+      {onSeeEntrance && (
+        <Button pill variant="outline" onClick={onSeeEntrance} className="mt-2 w-full !px-2 !text-[0.6875rem]">
+          {t('hero.entrance.see')}
+        </Button>
+      )}
     </div>
   )
 }

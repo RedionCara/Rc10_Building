@@ -5,9 +5,11 @@
 import { findSpace } from './nexus12Manifest'
 
 const unit = (id, price, status = 'available') => {
-  const { type, area, derivedZoneMapping } = findSpace(id)
-  return { id, type, area, side: derivedZoneMapping.side, price, status }
+  const { category, type, area, derivedZoneMapping } = findSpace(id)
+  return { id, category, type, area, side: derivedZoneMapping.side, price, status }
 }
+// Businesses are let, not sold: no price or status is known for them yet.
+const shop = (id) => unit(id, null, null)
 
 export const FLOORS = [
   { level: 10, use: 'penthouse', units: [
@@ -55,9 +57,10 @@ export const FLOORS = [
     unit('1A', 315000),
     unit('1B', 544000, 'reserved'),
   ] },
+  { level: 0, use: 'retail', units: ['101', '102', '103', '104', '105', '106'].map(shop) },
 ]
 
-export const TYPE_FILTERS = ['all', '1+1', '2+1', '3+1', 'penthouse', 'office']
+export const TYPE_FILTERS = ['all', '1+1', '2+1', '3+1', 'penthouse', 'office', 'retail']
 
 export const ALL_UNITS = FLOORS.flatMap((floor) => floor.units.map((u) => ({ ...u, level: floor.level })))
 

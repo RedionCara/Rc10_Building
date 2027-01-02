@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { formatArea } from '../../data/format'
 import { findSpace } from '../../data/nexus12Manifest'
 import { useLanguage } from '../../i18n/LanguageContext'
-import PlanDialog, { spaceTitle } from './PlanDialog'
+import PlanDialog from './PlanDialog'
+import { spaceTitle } from './spaceTitle'
 
 /** Buttons that open the plans of these spaces in 2D and 3D, for the Urban Life panels. */
 export default function PlanButtons({ ids }) {

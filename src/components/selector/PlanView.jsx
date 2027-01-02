@@ -6,9 +6,11 @@ import { useInquiry } from '../../context/InquiryContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { planRooms } from '../plans/TypologyPlan'
 import { loadTour } from '../tour/loadTour'
+import ShopWalk from '../tour/ShopWalk'
 import Button from '../ui/Button'
 import PlanDialog from '../viewer/PlanDialog'
 import PlanViewer from '../viewer/PlanViewer'
+import { spaceTitle } from '../viewer/spaceTitle'
 import RoomPreview from './RoomPreview'
 import { Status } from './UnitCard'
 import ZonePicker from './ZonePicker'
@@ -21,7 +23,8 @@ export default function PlanView({ unit, onSelectUnit }) {
   const [full, setFull] = useState(null) // null, or { room } when the plan fills the screen
   const tour = tourOf(unit)
   const hasTour = Boolean(tour)
-  const rooms = tour ? tourRooms(tour) : planRooms(unit.type)
+  const shop = unit.category === 'retail'
+  const rooms = tour ? tourRooms(tour) : shop ? [] : planRooms(unit.type)
   const PhotoIcon = hasTour ? Rotate3d : Images
 
   useEffect(() => {
@@ -36,15 +39,17 @@ export default function PlanView({ unit, onSelectUnit }) {
             {t('selector.unit')} {unit.id}
           </h3>
           <p className="text-sm text-slate-brand">
-            {t('selector.unitTypes')[unit.type]} · {formatArea(unit.area, language)}
+            {spaceTitle(t, unit)} · {formatArea(unit.area, language)}
             {unit.side && ` · ${t(`selector.sides.${unit.side}`)}*`}
           </p>
         </div>
         <p className="max-sm:flex max-sm:w-full max-sm:items-baseline max-sm:justify-between sm:text-right">
-          <span className="block font-display text-2xl font-semibold text-terracotta-ink">{formatPrice(unit.price, language)}</span>
-          <span className="text-sm">
-            <Status status={unit.status} />
-          </span>
+          <span className="block font-display text-2xl font-semibold text-terracotta-ink">{unit.price ? formatPrice(unit.price, language) : t('selector.onRequest')}</span>
+          {unit.status && (
+            <span className="text-sm">
+              <Status status={unit.status} />
+            </span>
+          )}
         </p>
       </div>
 
@@ -53,10 +58,14 @@ export default function PlanView({ unit, onSelectUnit }) {
         id={unit.id}
         onExpand={(room) => setFull({ room })}
         action={
-          <Button pill variant="outline" onClick={() => setPhotoRoom(rooms[0])} className="!whitespace-normal !text-[0.6875rem] leading-tight">
-            <PhotoIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {t(tour?.own ? 'plan.walk' : hasTour ? 'plan.showHome' : 'plan.photos')}
-          </Button>
+          shop ? (
+            hasTour && <ShopWalk key={unit.id} id={unit.id} pill variant="outline" className="!text-[0.6875rem]" />
+          ) : (
+            <Button pill variant="outline" onClick={() => setPhotoRoom(rooms[0])} className="!whitespace-normal !text-[0.6875rem] leading-tight">
+              <PhotoIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t(tour?.own ? 'plan.walk' : hasTour ? 'plan.showHome' : 'plan.photos')}
+            </Button>
+          )
         }
       />
       {unit.side && <p className="-mt-2 text-center text-[0.6875rem] text-slate-600">* {t('selector.sideNote')}</p>}

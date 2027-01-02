@@ -270,8 +270,8 @@ export function createTour({ box, footer, tour, calm, onFrame, onLook, onFail })
         // The mark of a door right in front would lie under the buttons.
         const y = door ? Math.min(lies, low) : lies
         if (mark.z < 1 && x > edge && x < box.clientWidth - edge && y > 90 && y <= low) return { id: p.id, shown: true, x, y }
-        if (!door) return { id: p.id }
-        // A door outside the view waits at the side to turn to.
+        if (!door && !tour.sides) return { id: p.id }
+        // A door outside the view waits at the side to turn to; with `sides` the other points of the room too.
         const side = nearest(0, Math.atan2(mz - at.at[2], mx - at.at[0]) / RAD - view.yaw) < 0 ? 'left' : 'right'
         const height = Math.max(100, low - 60 - 84 * pinned[side]++)
         return { id: p.id, shown: true, side, x: side === 'left' ? 64 : box.clientWidth - 64, y: height }

@@ -44,4 +44,6 @@ const staticPages = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), earlyFiles, staticPages],
+  // Thousands of large source pictures: watching them keeps the processor busy all day.
+  server: { watch: { ignored: ['**/renders/**', '**/guides/**'] } },
 })

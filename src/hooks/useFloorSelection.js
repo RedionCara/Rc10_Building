@@ -18,7 +18,7 @@ export function useFloorSelection() {
 
   const selected = findUnit(selectedId)
   // What the visitor is looking at: the floor under the pointer, else the chosen one.
-  const shown = (hoveredLevel && unitForFloor(hoveredLevel, filter, selected.type)) || selected
+  const shown = (hoveredLevel !== null && unitForFloor(hoveredLevel, filter, selected.type)) || selected
   const isEnabled = (level) => getFloor(level).units.some((u) => matchesFilter(u, filter))
 
   const selectFloor = (level) => {

@@ -88,6 +88,7 @@ function pointAt(distance) {
 }
 
 const heights = (level) => {
+  if (level === 0) return [0, FLOOR_1 - 0.2]
   const floor = FLOOR_1 + (level - 1) * STOREY
   return level === 10 ? [floor - 0.25, floor + 5.1] : [floor - 0.2, floor + STOREY - 0.2]
 }

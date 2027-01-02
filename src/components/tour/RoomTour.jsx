@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, LoaderCircle, Map as MapIcon, X }
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 import Button from '../ui/Button'
+import { spaceNumber, spaceTitle } from '../viewer/spaceTitle'
 import { createTour } from './tourEngine'
 import TourMap from './TourMap'
 
@@ -21,6 +22,7 @@ export default function RoomTour({ tour, unit, rooms, room, onChange, onClose, o
   const calm = useReducedMotion()
   const box = useRef(null)
   const footer = useRef(null)
+  const roomRow = useRef(null)
   const engine = useRef(null)
   const marks = useRef({})
   const viewer = useRef(null) // the arrow on the map
@@ -87,6 +89,13 @@ export default function RoomTour({ tour, unit, rooms, room, onChange, onClose, o
     Promise.resolve(next && preload(next)).then(fetchAll)
   }, [status, here, tour])
 
+  // Where the room buttons stand in one row, keep the present room in the middle of it.
+  useEffect(() => {
+    const row = roomRow.current
+    const on = row?.querySelector('[aria-pressed="true"]')
+    if (on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' })
+  }, [here, calm])
+
   const latest = useRef(0)
   const go = async (id, options) => {
     if (id === here) return
@@ -103,6 +112,7 @@ export default function RoomTour({ tour, unit, rooms, room, onChange, onClose, o
 
   const point = tour.points.find((p) => p.id === here)
   const angles = tour.points.filter((p) => p.room === point.room)
+  const mapName = t(unit.category === 'retail' ? 'selector.tour.mapShop' : 'selector.tour.map')
   const roomName = (name) => t(`selector.rooms.${name}`)
   const pointName = (p) => {
     const all = tour.points.filter((q) => q.room === p.room)
@@ -166,7 +176,7 @@ export default function RoomTour({ tour, unit, rooms, room, onChange, onClose, o
           {t('selector.backToPlan')}
         </Button>
         <p className="text-sm text-white/85 sm:text-right [text-shadow:0_1px_4px_rgb(0_0_0/0.6)]">
-          {t('selector.unit')} {unit.id} · {t('selector.unitTypes')[unit.type]}
+          {spaceNumber(t, unit)} · {spaceTitle(t, unit)}
           <span className="block text-xs text-white/70">{t('common.illustrative')}</span>
         </p>
       </div>
@@ -183,11 +193,11 @@ export default function RoomTour({ tour, unit, rooms, room, onChange, onClose, o
         <div className="pointer-events-none absolute right-3 top-24 z-20 flex w-72 [@media(max-height:600px)]:w-40 flex-col items-end gap-2 sm:right-6 lg:w-80">
           <button type="button" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)} className={`${chip} pointer-events-auto flex items-center whitespace-nowrap gap-2 ${mapOpen ? chipOn : chipOff}`}>
             {mapOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <MapIcon className="h-4 w-4" aria-hidden="true" />}
-            {t('selector.tour.map')}
+            {mapName}
           </button>
           {mapOpen && (
             <div className="pointer-events-auto w-full">
-              <TourMap tour={tour} here={here} nameOf={pointName} viewer={viewer} label={t('selector.tour.map')} goTo={t('selector.tour.goTo')} onGo={go} />
+              <TourMap tour={tour} here={here} nameOf={pointName} viewer={viewer} label={mapName} goTo={t('selector.tour.goTo')} onGo={go} />
             </div>
           )}
         </div>
@@ -213,7 +223,13 @@ export default function RoomTour({ tour, unit, rooms, room, onChange, onClose, o
               </button>
             ))}
         </div>
-        <div role="group" aria-label={t('selector.tour.rooms')} className="pointer-events-auto flex max-w-full flex-wrap justify-center gap-2">
+        <div
+          ref={roomRow}
+          role="group"
+          aria-label={t('selector.tour.rooms')}
+          // With many rooms the buttons would cover half a phone: there they stand in one row that is swiped.
+          className={`pointer-events-auto relative flex max-w-full flex-wrap justify-center gap-2 ${rooms.length > 12 ? 'max-sm:w-full max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:[scrollbar-width:none] max-sm:*:shrink-0' : ''}`}
+        >
           {rooms.map((name) => (
             <button
               key={name}

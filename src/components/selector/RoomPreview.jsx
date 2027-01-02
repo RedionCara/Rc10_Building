@@ -15,12 +15,16 @@ function NoTour({ onFail }) {
   return null
 }
 
-/** Full-screen view of one room, with shortcuts to the others: a 360° tour where there is one, otherwise a photo. */
+/**
+ * Full-screen view of one room, with shortcuts to the others: a 360° tour where there is one,
+ * otherwise a photo. Shops have no such photos: they say with `onFail` what happens instead.
+ */
 export default function RoomPreview(props) {
   const { t } = useLanguage()
   const tour = tourOf(props.unit)
   const [failed, setFailed] = useState(false)
-  const onFail = useCallback(() => setFailed(true), [])
+  const told = props.onFail
+  const onFail = useCallback(() => (told ? told() : setFailed(true)), [told])
 
   // A tour can show other rooms than there are photos of.
   if (!tour || failed) return <RoomPhoto {...props} rooms={planRooms(props.unit.type)} />

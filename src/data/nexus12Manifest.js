@@ -38,34 +38,32 @@ export const SPACES = [
   home('3A', '1+1', drawing('3rdFloor/Ap1+1/2d.png', 63.3)),
   home('4A', '1+1', drawing('4thfloor/Ap1+1/apartament_1+1_65.6m2.png', 65.6)),
   home('5A', '1+1', drawing('5thFloor/Ap1+1/2d.png', 68.3)),
-  home('6A', '1+1', drawing('6thFloor/Ap1+1/apartament_1+1_standard.png', 70.5)),
-  home('7A', '1+1', drawing('7thFloor/Ap1+1/apartament_1+1_komod.png', 72.1)),
-  home('8A', '1+1', drawing('8thfloor/Ap1+1/apartament_1+1_me_depo.png', 79)),
-  home('9A', '1+1', drawing('9thfloor/Ap1+1/apartament_1+1_top.png', 80.5)),
+  home('6A', '1+1', drawing('6thFloor/Ap1+1/2d.png', 70.5)),
+  home('7A', '1+1', drawing('7thFloor/Ap1+1/2d.png', 72.1)),
+  home('8A', '1+1', drawing('8thfloor/Ap1+1/2d.png', 79)),
+  home('9A', '1+1', drawing('9thfloor/Ap1+1/2d.png', 80.5)),
 
   home('3B', '2+1', screenshot('3rdFloor/Ap2+1/2d.png', 114.04, 1, 'A')),
   home('4B', '2+1', screenshot('4thfloor/Ap2+1/Screenshot 2026-12-25 220818.png', 122.83, 1, 'A')),
   home('5B', '2+1', screenshot('5thFloor/Ap2+1/2d.png', 115.19, 2, 'A')),
-  home('6B', '2+1', screenshot('6thFloor/Ap2+1/Screenshot 2026-12-25 221016.png', 112.63, 2, 'A')),
-  home('7B', '2+1', screenshot('7thFloor/Ap2+1/Screenshot 2026-12-25 221052.png', 108.7, 2, 'A')),
-  home('8B', '2+1', screenshot('8thfloor/Ap2+1/Screenshot 2026-12-25 221130.png', 113.15, 5, 'A')),
-  home('9B', '2+1', screenshot('9thfloor/Ap2+1/Screenshot 2026-12-25 221201.png', 109.28, 1, 'A')),
+  home('6B', '2+1', screenshot('6thFloor/Ap2+1/2d.png', 112.63, 2, 'A')),
+  home('7B', '2+1', screenshot('7thFloor/Ap2+1/2d.png', 108.7, 2, 'A')),
+  home('8B', '2+1', screenshot('8thfloor/Ap2+1/2d.png', 113.15, 5, 'A')),
+  home('9B', '2+1', screenshot('9thfloor/Ap2+1/2d.png', 109.28, 1, 'A')),
 
   home('3C', '3+1', screenshot('3rdFloor/Ap3+1/Screenshot 2026-12-25 220555.png', 149.11, 4, 'D')),
   home('4C', '3+1', screenshot('4thfloor/Ap3+1/Screenshot 2026-12-25 223335.png', 144.93, 2, 'A')),
   home('5C', '3+1', screenshot('5thFloor/Ap3+1/Screenshot 2026-12-25 223429.png', 145.78, 5, 'C')),
-  home('6C', '3+1', screenshot('6thFloor/Ap3+1/Screenshot 2026-12-25 223502.png', 143.71, 7, 'C')),
-  home('7C', '3+1', screenshot('7thFloor/Ap3+1/Screenshot 2026-12-25 223531.png', 122.83, 8, 'C')),
-  // Floor 8 has the same drawing as floor 6; floor 9 has the walls of floor 7 and its own rooms.
-  home('8C', '3+1', screenshot('8thfloor/Ap3+1/Screenshot 2026-12-25 223613.png', 143.71, 9, 'C', { sameAs: '6C' }), '6C'),
+  home('6C', '3+1', screenshot('6thFloor/Ap3+1/2d.png', 143.71, 7, 'C')),
+  home('7C', '3+1', screenshot('7thFloor/Ap3+1/2d.png', 122.83, 8, 'C')),
+  // Floor 8 has the walls of floor 6 and floor 9 those of floor 7, each with its own rooms.
+  home('8C', '3+1', screenshot('8thfloor/Ap3+1/2d.png', 143.71, 9, 'C')),
   home('9C', '3+1', screenshot('9thfloor/Ap3+1/2d.png', 122.83, 8, 'C')),
 
-  // Floor 10: one penthouse. `inside` and `terrace` are printed on the plan.
-  // The folder also holds a second one (Penthouse/penthouse_luksoz_2_4+1.png, 513 m²). Together they are
-  // larger than a floor, so it is not on the site. Its drawing data is ready as src/data/plans/10B.json.
+  // Floor 10: one penthouse, the 4+1. `inside` and `terrace` are printed on the plan.
   {
-    id: '10A', category: 'penthouse', type: 'penthouse', level: 10, area: 450, inside: 308, terrace: 142, plan: '10A',
-    verifiedPlanRef: drawing('Penthouse/penthouse_luksoz_3+1.png', 450),
+    id: '10A', category: 'penthouse', type: 'penthouse', level: 10, area: 513, inside: 364, terrace: 149, plan: '10A',
+    verifiedPlanRef: drawing('Penthouse/penthouse_luksoz_2_4+1.png', 513),
     derivedZoneMapping: placedByLevel('The only home on floor 10.'),
   },
 
@@ -86,13 +84,11 @@ export const SPACES = [
 
   // Ground floor.
   shop('101', 'dyqan_4_furre', 140),
-  shop('102', 'kafene_130', 130),
-  shop('103', 'dyqan_1_ushqimore_bio', 220),
-  shop('104', 'dyqan_5_lulishte', 90),
-  shop('105', 'dyqan_3_farmaci', 150),
-  shop('106', 'dyqan_2_concept_store', 160),
-  shop('107', 'bistro_coworking_170', 170),
-  shop('108', 'bistro_al_fresco_190', 190),
+  shop('102', 'dyqan_1_ushqimore_bio', 220),
+  shop('103', 'dyqan_3_farmaci', 150),
+  shop('104', 'dyqan_2_concept_store', 160),
+  shop('105', 'bistro_coworking_170', 170),
+  shop('106', 'bistro_al_fresco_190', 190),
 ]
 
 /** Views of the whole building. `verified: false` means there is no picture of that side yet. */

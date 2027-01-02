@@ -3,9 +3,12 @@ import { mailto } from '../../data/contact'
 import { formatArea } from '../../data/format'
 import { SHOP_UNITS } from '../../data/shopUnits'
 import { URBAN_LIFE_MEDIA } from '../../data/urbanLifeMedia'
+import { findSpace } from '../../data/nexus12Manifest'
+import { tourOf } from '../../data/tours'
 import { useInquiry } from '../../context/InquiryContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import ShopsPlan from '../plans/ShopsPlan'
+import ShopWalk from '../tour/ShopWalk'
 import Button from '../ui/Button'
 import PlanButtons from '../viewer/PlanButtons'
 import PanelGallery from './PanelGallery'
@@ -29,6 +32,7 @@ export default function ShopsPanel({ id, flash }) {
           <span className="shrink-0 text-[#e59a6b]">{formatArea(unit.area, language)}</span>
         </p>
       </PanelCard>
+      {tourOf(findSpace(selected)) && <ShopWalk key={selected} id={String(selected)} className="w-full" />}
       <PlanButtons ids={[String(selected)]} />
       <PanelStats
         items={['units', 'area', 'plaza'].map((key) => ({

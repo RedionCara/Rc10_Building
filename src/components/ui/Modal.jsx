@@ -24,6 +24,8 @@ export default function Modal({ label, onClose, bleed, children }) {
       ref={ref}
       aria-label={label}
       onCancel={(event) => {
+        // React also brings the Escape of a dialog opened on top of this one here.
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         onClose()
       }}

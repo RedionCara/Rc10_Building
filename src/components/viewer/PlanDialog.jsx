@@ -1,20 +1,21 @@
 import { X } from 'lucide-react'
 import { formatArea } from '../../data/format'
 import { findSpace } from '../../data/nexus12Manifest'
+import { tourOf } from '../../data/tours'
 import { useLanguage } from '../../i18n/LanguageContext'
+import ShopWalk from '../tour/ShopWalk'
 import Modal from '../ui/Modal'
 import PlanViewer from './PlanViewer'
-
-/** What a space is, in words: "2+1 Apartment", "Gym", "Bakery & Pastry". */
-export const spaceTitle = (t, { id, category, type }) =>
-  category === 'retail' ? t(`shops.units.u${id}`) : category === 'gym' ? t('offices.tabGym') : t('selector.unitTypes')[type]
+import { spaceNumber, spaceTitle } from './spaceTitle'
 
 /** One space on the whole screen. */
 export default function PlanDialog({ id, room, onClose }) {
   const { t, language } = useLanguage()
   const space = findSpace(id)
   const title = spaceTitle(t, space)
-  const number = space.category === 'gym' ? '' : `${t(space.category === 'retail' ? 'shops.unit' : 'selector.unit')} ${id} · `
+  const number = space.category === 'gym' ? '' : `${spaceNumber(t, space)} · `
+
+  const walk = space.category === 'retail' && tourOf(space)
 
   return (
     <Modal bleed label={`${number}${title}`} onClose={onClose}>
@@ -35,7 +36,7 @@ export default function PlanDialog({ id, room, onClose }) {
           </button>
         </div>
         <div className="min-h-0 flex-1">
-          <PlanViewer full id={id} startRoom={room} />
+          <PlanViewer full id={id} startRoom={room} action={walk && <ShopWalk id={id} pill variant="outlineLight" className="!text-[0.6875rem]" />} />
         </div>
       </div>
     </Modal>
